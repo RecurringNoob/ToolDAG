@@ -1,0 +1,204 @@
+[
+  {
+    "slug": "GITHUB_LIST_ISSUES",
+    "name": "List issues",
+    "toolkit": "github",
+    "description": "List issues.",
+    "required": {
+      "owner": "string",
+      "repo": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "items[].number",
+      "items[].title"
+    ]
+  },
+  {
+    "slug": "GITHUB_GET_AN_ISSUE",
+    "name": "Get an issue",
+    "toolkit": "github",
+    "description": "Get an issue.",
+    "required": {
+      "owner": "string",
+      "repo": "string",
+      "issue_number": "integer"
+    },
+    "optional": [],
+    "outputs": [
+      "number",
+      "title"
+    ]
+  },
+  {
+    "slug": "GITHUB_UPDATE_AN_ISSUE",
+    "name": "Update an issue",
+    "toolkit": "github",
+    "description": "Update an issue.",
+    "required": {
+      "owner": "string",
+      "repo": "string",
+      "issue_number": "integer"
+    },
+    "optional": [
+      "title"
+    ],
+    "outputs": [
+      "number"
+    ]
+  },
+  {
+    "slug": "GITHUB_DELETE_ISSUE_LABEL",
+    "name": "Delete issue label",
+    "toolkit": "github",
+    "description": "Delete issue label.",
+    "required": {
+      "owner": "string",
+      "repo": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "number"
+    ]
+  },
+  {
+    "slug": "GITHUB_CREATE_A_BLOB",
+    "name": "Create a blob",
+    "toolkit": "github",
+    "description": "Create a blob.",
+    "required": {
+      "owner": "string",
+      "repo": "string",
+      "content": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "sha",
+      "url"
+    ]
+  },
+  {
+    "slug": "GITHUB_CREATE_A_TREE",
+    "name": "Create a tree",
+    "toolkit": "github",
+    "description": "Create a tree.",
+    "required": {
+      "owner": "string",
+      "repo": "string",
+      "blob_sha": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "sha"
+    ]
+  },
+  {
+    "slug": "GITHUB_CREATE_A_COMMIT",
+    "name": "Create a commit",
+    "toolkit": "github",
+    "description": "Create a commit.",
+    "required": {
+      "owner": "string",
+      "repo": "string",
+      "message": "string",
+      "tree_sha": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "sha"
+    ]
+  },
+  {
+    "slug": "GITHUB_CREATE_A_REFERENCE",
+    "name": "Create a reference",
+    "toolkit": "github",
+    "description": "Create a reference.",
+    "required": {
+      "owner": "string",
+      "repo": "string",
+      "ref": "string",
+      "commit_sha": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "ref"
+    ]
+  },
+  {
+    "slug": "GOOGLESUPER_LIST_CALENDARS",
+    "name": "List calendars",
+    "toolkit": "googlesuper",
+    "description": "List calendars.",
+    "required": {},
+    "optional": [],
+    "outputs": [
+      "items[].id",
+      "items[].summary"
+    ]
+  },
+  {
+    "slug": "GOOGLESUPER_LIST_ACL_RULES",
+    "name": "List ACL Rules",
+    "toolkit": "googlesuper",
+    "description": "List ACL Rules.",
+    "required": {
+      "calendar_id": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "items[].id",
+      "items[].role"
+    ]
+  },
+  {
+    "slug": "GOOGLESUPER_GET_ACL_RULE",
+    "name": "Get ACL Rule",
+    "toolkit": "googlesuper",
+    "description": "Get ACL Rule.",
+    "required": {
+      "calendar_id": "string",
+      "rule_id": "string"
+    },
+    "optional": [],
+    "outputs": [
+      "id",
+      "role"
+    ]
+  },
+  {
+    "slug": "GOOGLESUPER_DELETE_ACL_RULE",
+    "name": "Delete ACL Rule",
+    "toolkit": "googlesuper",
+    "description": "Delete ACL Rule.",
+    "required": {
+      "calendar_id": "string",
+      "rule_id": "string"
+    },
+    "optional": [],
+    "outputs": []
+  },
+  {
+    "slug": "GOOGLESUPER_GMAIL_LIST_THREADS",
+    "name": "List Gmail threads",
+    "toolkit": "googlesuper",
+    "description": "List Gmail threads.",
+    "required": {},
+    "optional": [],
+    "outputs": [
+      "threads[].threadId",
+      "threads[].snippet"
+    ]
+  },
+  {
+    "slug": "GOOGLESUPER_GMAIL_REPLY_TO_THREAD",
+    "name": "Reply to thread",
+    "toolkit": "googlesuper",
+    "description": "Reply to thread.",
+    "required": {
+      "thread_id": "string",
+      "message_body": "string"
+    },
+    "optional": [],
+    "outputs": []
+  }
+]

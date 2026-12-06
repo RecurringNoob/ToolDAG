@@ -1,6 +1,26 @@
 {
+  "name": "tooldag",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Infer and visualize prerequisite graphs between API tools, so LLM agents know what to call first.",
+  "type": "module",
+  "scripts": {
+    "build": "bun run src/index.ts build",
+    "render": "bun run src/index.ts render",
+    "validate": "bun run src/index.ts validate",
+    "plan": "bun run src/index.ts plan",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "llm",
+    "agents",
+    "tool-use",
+    "dependency-graph",
+    "composio"
+  ],
+  "license": "ISC",
   "dependencies": {
-    "@anthropic-ai/claude-agent-sdk": "^0.2.87",
     "@composio/core": "^0.8.1",
     "dotenv": "^17.4.2",
     "openai": "^6.35.0",
@@ -12,16 +32,5 @@
     "@types/node": "^25.6.0",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3"
-  },
-  "name": "dep-graph",
-  "version": "1.0.0",
-  "description": "we care about the quality and structure of the dependency relationships you discover",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module"
+  }
 }
