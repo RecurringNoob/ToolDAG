@@ -1,20 +1,17 @@
 import { describe, expect, test } from "bun:test";
 import { findCandidates } from "../src/candidates.ts";
-import { buildPrompt, inferEdges, parseJsonArray, producerCatalogue, type ChatClient } from "../src/infer.ts";
+import { buildPrompt, inferEdges, parseJsonArray, producerCatalogue } from "../src/infer.ts";
+import type { LlmClient } from "../src/llm.ts";
 import { tools } from "./fixtures.ts";
 
 const stub = (replies: (string | Error)[]) => {
   const prompts: string[] = [];
-  const client: ChatClient = {
-    chat: {
-      completions: {
-        create: async ({ messages }) => {
-          prompts.push(messages[0]!.content);
-          const reply = replies.shift() ?? "[]";
-          if (reply instanceof Error) throw reply;
-          return { choices: [{ message: { content: reply } }] };
-        },
-      },
+  const client: LlmClient = {
+    complete: async (prompt) => {
+      prompts.push(prompt);
+      const reply = replies.shift() ?? '{"edges": []}';
+      if (reply instanceof Error) throw reply;
+      return reply;
     },
   };
   return { client, prompts };
@@ -67,7 +64,7 @@ describe("buildPrompt", () => {
 
   test("tells the model to use exact slugs and answer with JSON only", () => {
     expect(prompt).toContain("Use tool slugs exactly as written");
-    expect(prompt).toContain("ONLY a JSON array");
+    expect(prompt).toContain("ONLY a JSON object");
   });
 });
 
@@ -75,21 +72,27 @@ describe("inferEdges", () => {
   const edge = { sourceTool: "GITHUB_CREATE_A_BLOB", targetTool: "GITHUB_CREATE_A_TREE", parameter: "blob_sha", reason: "r" };
 
   test("asks once per toolkit batch and collects the edges", async () => {
-    const { client, prompts } = stub([JSON.stringify([edge]), "[]"]);
-    const result = await inferEdges({ client, model: "m", tools, candidates: findCandidates(tools) });
+    const { client, prompts } = stub([JSON.stringify({ edges: [edge] }), '{"edges": []}']);
+    const result = await inferEdges({ client, retryDelayMs: 0, tools, candidates: findCandidates(tools) });
     expect(prompts).toHaveLength(2); // one batch per toolkit
     expect(result).toEqual({ edges: [edge], failedBatches: 0 });
   });
 
+  test("still accepts a bare array reply", async () => {
+    const { client } = stub([JSON.stringify([edge]), "[]"]);
+    const result = await inferEdges({ client, retryDelayMs: 0, tools, candidates: [] });
+    expect(result.edges).toEqual([edge]);
+  });
+
   test("splits large toolkits into batches", async () => {
     const { client, prompts } = stub([]);
-    await inferEdges({ client, model: "m", tools, candidates: [], batchSize: 2 });
+    await inferEdges({ client, retryDelayMs: 0, tools, candidates: [], batchSize: 2 });
     expect(prompts.length).toBeGreaterThan(2);
   });
 
   test("retries a batch once after an unparseable reply", async () => {
     const { client, prompts } = stub(["I cannot do that", JSON.stringify([edge]), "[]"]);
-    const result = await inferEdges({ client, model: "m", tools, candidates: [] });
+    const result = await inferEdges({ client, retryDelayMs: 0, tools, candidates: [] });
     expect(prompts).toHaveLength(3);
     expect(result.edges).toEqual([edge]);
     expect(result.failedBatches).toBe(0);
@@ -100,7 +103,7 @@ describe("inferEdges", () => {
     console.error = () => {};
     try {
       const { client } = stub(["nope", new Error("503"), "[]"]);
-      const result = await inferEdges({ client, model: "m", tools, candidates: [] });
+      const result = await inferEdges({ client, retryDelayMs: 0, tools, candidates: [] });
       expect(result.failedBatches).toBe(1);
     } finally {
       console.error = quiet;

@@ -3,7 +3,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { resolvePlan, removeCycles, graphStats, type Plan } from "./graph.ts";
-import type { ChatClient } from "./infer.ts";
+import { connectGemini, DEFAULT_GEMINI_MODEL, type LlmClient } from "./llm.ts";
 import { buildEdges } from "./pipeline.ts";
 import { renderGraphHTML, VIS_NETWORK_SRC } from "./render.ts";
 import { stripTools } from "./strip.ts";
@@ -11,7 +11,6 @@ import type { Edge, RawTool, ToolInfo } from "./types.ts";
 import { indexTools, validateEdges } from "./validate.ts";
 
 const DEFAULT_TOOLKITS = "googlesuper,github";
-const DEFAULT_MODEL = "meta-llama/llama-3.1-70b-instruct";
 
 const USAGE = `ToolDAG: infer and visualize prerequisite relationships between API tools.
 
@@ -28,7 +27,7 @@ Options:
   --limit <n>          build: max tools fetched per toolkit (default: 1000)
   --from-tools <file>  build: reuse a saved tools.json instead of fetching
   --no-llm             build: schema matching only, no model calls
-  --model <id>         build: OpenRouter model (default: ${DEFAULT_MODEL}, or TOOLDAG_MODEL)
+  --model <id>         build: Gemini model (default: ${DEFAULT_GEMINI_MODEL}, or TOOLDAG_MODEL)
   --batch-size <n>     build: consumer tools per model request (default: 15)
   --vis-src <url>      render/build: where to load vis-network from
   --json               plan: print JSON instead of text
@@ -96,19 +95,20 @@ async function build() {
   console.log(`${tools.length} tools (${withSchema} with usable schemas)`);
   if (tools.length && withSchema === 0) console.warn("warning: no tool has schema data; results will rely on descriptions alone");
 
-  let client: ChatClient | undefined;
-  const model = values.model ?? process.env.TOOLDAG_MODEL ?? DEFAULT_MODEL;
+  let client: LlmClient | undefined;
   if (!values["no-llm"]) {
-    if (!process.env.OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY is not set (or pass --no-llm)");
-    const { default: OpenAI } = await import("openai");
-    client = new OpenAI({ baseURL: "https://openrouter.ai/api/v1", apiKey: process.env.OPENROUTER_API_KEY }) as unknown as ChatClient;
+    const apiKey = process.env.GEMINI_API_KEY ?? process.env.GOOGLE_API_KEY;
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY is not set (get one at https://aistudio.google.com/apikey, or pass --no-llm)");
+    }
+    const model = values.model ?? process.env.TOOLDAG_MODEL ?? DEFAULT_GEMINI_MODEL;
+    client = await connectGemini({ apiKey, model });
     console.log(`inferring edges with ${model}`);
   }
 
   const result = await buildEdges({
     tools,
     client,
-    model,
     batchSize: Number(values["batch-size"]),
     onProgress: (done, total) => console.log(`  batch ${done}/${total}`),
   });

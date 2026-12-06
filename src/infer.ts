@@ -1,26 +1,15 @@
 import { isDestructive, isIdLike, verbRank, type ParamCandidates } from "./candidates.ts";
+import type { LlmClient } from "./llm.ts";
 import type { ToolInfo } from "./types.ts";
 
-/** The slice of the OpenAI client we use, so tests can pass a stub. */
-export interface ChatClient {
-  chat: {
-    completions: {
-      create(args: {
-        model: string;
-        temperature?: number;
-        messages: { role: "system" | "user"; content: string }[];
-      }): Promise<{ choices: { message: { content?: string | null } }[] }>;
-    };
-  };
-}
-
 export interface InferOptions {
-  client: ChatClient;
-  model: string;
+  client: LlmClient;
   tools: ToolInfo[];
   candidates: ParamCandidates[];
   /** Consumer tools per request. */
   batchSize?: number;
+  /** Pause before retrying a failed request, which also gives rate limits time to clear. */
+  retryDelayMs?: number;
   onProgress?: (done: number, total: number) => void;
 }
 
@@ -94,9 +83,9 @@ Rules:
 - "targetTool" must be one of the CONSUMERS. "sourceTool" must be one of the CATALOGUE slugs.
 - Prefer a suggested producer when it fits; pick another catalogue tool only if it clearly returns the value.
 - Prefer read tools (list, get, search) over create tools.
-- Respond with ONLY a JSON array, no prose and no code fences. Use [] if there are no dependencies.
+- Respond with ONLY a JSON object, no prose and no code fences. Use an empty "edges" array if there are no dependencies.
 
-Schema: [{"sourceTool": "SLUG_RUNS_FIRST", "targetTool": "SLUG_NEEDS_VALUE", "parameter": "parameter_name", "reason": "one short sentence"}]
+Schema: {"edges": [{"sourceTool": "SLUG_RUNS_FIRST", "targetTool": "SLUG_NEEDS_VALUE", "parameter": "parameter_name", "reason": "one short sentence"}]}
 
 CONSUMERS:
 ${JSON.stringify(consumers, null, 1)}
@@ -106,18 +95,11 @@ ${catalogue.map((t) => `${t.slug} | ${t.name}`).join("\n")}
 `;
 }
 
-async function askModel(client: ChatClient, model: string, prompt: string): Promise<unknown[]> {
-  const response = await client.chat.completions.create({
-    model,
-    temperature: 0,
-    messages: [{ role: "user", content: prompt }],
-  });
-  return parseJsonArray(response.choices[0]?.message?.content ?? "[]");
-}
+const sleep = (ms: number) => (ms > 0 ? new Promise<void>((resolve) => setTimeout(resolve, ms)) : Promise.resolve());
 
 /** Ask the model for dependency edges, one batch of consumer tools at a time. Failed batches are retried once, then skipped. */
 export async function inferEdges(options: InferOptions): Promise<InferResult> {
-  const { client, model, tools, candidates, batchSize = 15, onProgress } = options;
+  const { client, tools, candidates, batchSize = 15, retryDelayMs = 2000, onProgress } = options;
 
   const consumers = tools.filter((t) => Object.keys(t.required).some(isIdLike));
   const toolkits = [...new Set(consumers.map((t) => t.toolkit))];
@@ -136,10 +118,11 @@ export async function inferEdges(options: InferOptions): Promise<InferResult> {
     let done = false;
     for (let attempt = 0; attempt < 2 && !done; attempt++) {
       try {
-        edges.push(...(await askModel(client, model, prompt)));
+        edges.push(...parseJsonArray(await client.complete(prompt)));
         done = true;
       } catch (error) {
         if (attempt === 1) console.error(`batch ${index + 1}/${jobs.length} failed:`, (error as Error).message);
+        else await sleep(retryDelayMs);
       }
     }
     if (!done) failedBatches++;

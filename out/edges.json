@@ -1,0 +1,79 @@
+[
+  {
+    "sourceTool": "GITHUB_CREATE_A_TREE",
+    "targetTool": "GITHUB_CREATE_A_COMMIT",
+    "parameter": "tree_sha",
+    "reason": "GITHUB_CREATE_A_COMMIT requires `tree_sha`; GITHUB_CREATE_A_TREE returns `sha`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GITHUB_CREATE_A_COMMIT",
+    "targetTool": "GITHUB_CREATE_A_REFERENCE",
+    "parameter": "commit_sha",
+    "reason": "GITHUB_CREATE_A_REFERENCE requires `commit_sha`; GITHUB_CREATE_A_COMMIT returns `sha`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GITHUB_CREATE_A_BLOB",
+    "targetTool": "GITHUB_CREATE_A_TREE",
+    "parameter": "blob_sha",
+    "reason": "GITHUB_CREATE_A_TREE requires `blob_sha`; GITHUB_CREATE_A_BLOB returns `sha`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GITHUB_LIST_ISSUES",
+    "targetTool": "GITHUB_GET_AN_ISSUE",
+    "parameter": "issue_number",
+    "reason": "GITHUB_GET_AN_ISSUE requires `issue_number`; GITHUB_LIST_ISSUES returns `items[].number`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GITHUB_LIST_ISSUES",
+    "targetTool": "GITHUB_UPDATE_AN_ISSUE",
+    "parameter": "issue_number",
+    "reason": "GITHUB_UPDATE_AN_ISSUE requires `issue_number`; GITHUB_LIST_ISSUES returns `items[].number`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GOOGLESUPER_LIST_CALENDARS",
+    "targetTool": "GOOGLESUPER_DELETE_ACL_RULE",
+    "parameter": "calendar_id",
+    "reason": "GOOGLESUPER_DELETE_ACL_RULE requires `calendar_id`; GOOGLESUPER_LIST_CALENDARS returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GOOGLESUPER_LIST_ACL_RULES",
+    "targetTool": "GOOGLESUPER_DELETE_ACL_RULE",
+    "parameter": "rule_id",
+    "reason": "GOOGLESUPER_DELETE_ACL_RULE requires `rule_id`; GOOGLESUPER_LIST_ACL_RULES returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GOOGLESUPER_LIST_CALENDARS",
+    "targetTool": "GOOGLESUPER_GET_ACL_RULE",
+    "parameter": "calendar_id",
+    "reason": "GOOGLESUPER_GET_ACL_RULE requires `calendar_id`; GOOGLESUPER_LIST_CALENDARS returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GOOGLESUPER_LIST_ACL_RULES",
+    "targetTool": "GOOGLESUPER_GET_ACL_RULE",
+    "parameter": "rule_id",
+    "reason": "GOOGLESUPER_GET_ACL_RULE requires `rule_id`; GOOGLESUPER_LIST_ACL_RULES returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GOOGLESUPER_GMAIL_LIST_THREADS",
+    "targetTool": "GOOGLESUPER_GMAIL_REPLY_TO_THREAD",
+    "parameter": "thread_id",
+    "reason": "GOOGLESUPER_GMAIL_REPLY_TO_THREAD requires `thread_id`; GOOGLESUPER_GMAIL_LIST_THREADS returns `threads[].threadId`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "GOOGLESUPER_LIST_CALENDARS",
+    "targetTool": "GOOGLESUPER_LIST_ACL_RULES",
+    "parameter": "calendar_id",
+    "reason": "GOOGLESUPER_LIST_ACL_RULES requires `calendar_id`; GOOGLESUPER_LIST_CALENDARS returns `items[].id`",
+    "evidence": "schema"
+  }
+]

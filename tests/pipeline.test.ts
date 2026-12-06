@@ -1,21 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import type { ChatClient } from "../src/infer.ts";
+import type { LlmClient } from "../src/llm.ts";
 import { buildEdges } from "../src/pipeline.ts";
 import { findBackEdges } from "../src/graph.ts";
 import { tools } from "./fixtures.ts";
 
-/** Answers the first request with `reply` and every later request (other toolkits' batches) with an empty list. */
-const clientReplying = (reply: unknown[]): ChatClient => {
+/** Answers the first request with `reply` and every later request (other toolkits' batches) with no edges. */
+const clientReplying = (reply: unknown[]): LlmClient => {
   let first = true;
   return {
-    chat: {
-      completions: {
-        create: async () => {
-          const content = JSON.stringify(first ? reply : []);
-          first = false;
-          return { choices: [{ message: { content } }] };
-        },
-      },
+    complete: async () => {
+      const text = JSON.stringify({ edges: first ? reply : [] });
+      first = false;
+      return text;
     },
   };
 };
@@ -48,7 +44,7 @@ describe("buildEdges with a model", () => {
   test("marks edges both methods found, and drops invented ones", async () => {
     const hallucinated = { sourceTool: "GITHUB_MAKE_COFFEE", targetTool: "GITHUB_CREATE_A_COMMIT", parameter: "tree_sha", reason: "?" };
     const wrongParam = { ...agrees, parameter: "branch_name" };
-    const { edges, dropped } = await buildEdges({ tools, client: clientReplying([agrees, hallucinated, wrongParam]), model: "m" });
+    const { edges, dropped } = await buildEdges({ tools, client: clientReplying([agrees, hallucinated, wrongParam]), retryDelayMs: 0 });
 
     const merged = edges.find((e) => e.targetTool === "GITHUB_CREATE_A_COMMIT" && e.parameter === "tree_sha");
     expect(merged).toMatchObject({ evidence: "both", reason: "A commit points at a tree" });
@@ -57,13 +53,13 @@ describe("buildEdges with a model", () => {
 
   test("keeps model-only edges that pass validation", async () => {
     const semantic = { sourceTool: "GITHUB_LIST_ISSUES", targetTool: "GITHUB_GET_AN_ISSUE", parameter: "repo", reason: "same repo" };
-    const { edges } = await buildEdges({ tools, client: clientReplying([semantic]), model: "m" });
+    const { edges } = await buildEdges({ tools, client: clientReplying([semantic]), retryDelayMs: 0 });
     expect(edges).toContainEqual(expect.objectContaining({ ...semantic, evidence: "llm" }));
   });
 
   test("removes model edges that would create a cycle", async () => {
     const backwards = { sourceTool: "GITHUB_CREATE_A_REFERENCE", targetTool: "GITHUB_CREATE_A_BLOB", parameter: "content", reason: "bad" };
-    const { edges, dropped } = await buildEdges({ tools, client: clientReplying([backwards]), model: "m" });
+    const { edges, dropped } = await buildEdges({ tools, client: clientReplying([backwards]), retryDelayMs: 0 });
     expect(findBackEdges(edges).size).toBe(0);
     expect(dropped.some((d) => d.reason === "creates_cycle")).toBe(true);
   });
