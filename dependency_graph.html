@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Composio Dependency Graph</title>
+  <script type="text/javascript" src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    body { 
+      font-family: sans-serif; 
+      margin: 0; 
+      padding: 0; 
+      background: #0f172a; 
+      color: white; 
+    }
+    h2 { 
+      text-align: center; 
+      font-family: monospace; 
+      margin: 15px 0;
+    }
+    #mynetwork { 
+      width: 100vw; 
+      height: 90vh; 
+      border-top: 1px solid #334155; 
+      background: #1e293b; 
+    }
+  </style>
+</head>
+<body>
+  <h2>Composio Agentic Dependency Graph</h2>
+  <div id="mynetwork"></div>
+  
+  <script type="text/javascript">
+    // The data arrays will be injected dynamically by your Node script
+var nodes = new vis.DataSet([{"id":"List ACL Rules","label":"List ACL Rules","group":"google"},{"id":"Delete ACL Rule","label":"Delete ACL Rule","group":"google"},{"id":"Get ACL Rule","label":"Get ACL Rule","group":"google"},{"id":"Patch ACL Rule","label":"Patch ACL Rule","group":"google"},{"id":"Update ACL Rule","label":"Update ACL Rule","group":"google"},{"id":"Batch Get Media Items","label":"Batch Get Media Items","group":"google"},{"id":"Batch Add Media Items","label":"Batch Add Media Items","group":"google"},{"id":"Get Single Calendar by ID","label":"Get Single Calendar by ID","group":"google"},{"id":"Update Calendar","label":"Update Calendar","group":"google"},{"id":"Delete Calendar","label":"Delete Calendar","group":"google"},{"id":"Get Color Definitions","label":"Get Color Definitions","group":"google"},{"id":"Create Event","label":"Create Event","group":"google"},{"id":"Create Document","label":"Create Document","group":"google"},{"id":"Copy Google Document","label":"Copy Google Document","group":"google"},{"id":"Create File or Folder","label":"Create File or Folder","group":"google"},{"id":"Copy file with advanced options","label":"Copy file with advanced options","group":"google"},{"id":"Delete file","label":"Delete file","group":"google"},{"id":"Create Folder","label":"Create Folder","group":"google"},{"id":"Create Shortcut to File/Folder","label":"Create Shortcut to File/Folder","group":"google"},{"id":"Create Task List","label":"Create Task List","group":"google"},{"id":"Clear tasks","label":"Clear tasks","group":"google"},{"id":"Get spreadsheet","label":"Get spreadsheet","group":"google"},{"id":"Batch update spreadsheet","label":"Batch update spreadsheet","group":"google"},{"id":"Batch Clear Values By Data Filter","label":"Batch Clear Values By Data Filter","group":"google"},{"id":"Batch Update Values by Data Filter","label":"Batch Update Values by Data Filter","group":"google"},{"id":"Get GitHub API root","label":"Get GitHub API root","group":"google"},{"id":"Create a blob","label":"Create a blob","group":"google"},{"id":"Create a tree","label":"Create a tree","group":"google"},{"id":"Create a commit","label":"Create a commit","group":"google"},{"id":"Create a reference","label":"Create a reference","group":"google"}]);
+var edges = new vis.DataSet([{"from":"List ACL Rules","to":"Delete ACL Rule","label":"rule_id","title":"Delete ACL Rule requires a rule_id to delete an ACL rule","arrows":"to"},{"from":"List ACL Rules","to":"Get ACL Rule","label":"rule_id","title":"Get ACL Rule requires a rule_id to retrieve an ACL rule","arrows":"to"},{"from":"List ACL Rules","to":"Patch ACL Rule","label":"rule_id","title":"Patch ACL Rule requires a rule_id to update an ACL rule","arrows":"to"},{"from":"List ACL Rules","to":"Update ACL Rule","label":"rule_id","title":"Update ACL Rule requires a rule_id to update an ACL rule","arrows":"to"},{"from":"Batch Get Media Items","to":"Batch Add Media Items","label":"media_item_ids","title":"Batch Add Media Items requires media_item_ids to add media items","arrows":"to"},{"from":"Get Single Calendar by ID","to":"Update Calendar","label":"calendar_id","title":"Update Calendar requires a calendar_id to update a calendar","arrows":"to"},{"from":"Get Single Calendar by ID","to":"Delete Calendar","label":"calendar_id","title":"Delete Calendar requires a calendar_id to delete a calendar","arrows":"to"},{"from":"Get Color Definitions","to":"Create Event","label":"color_id","title":"Create Event requires a color_id to set the event color","arrows":"to"},{"from":"Create Document","to":"Copy Google Document","label":"document_id","title":"Copy Google Document requires a document_id to copy a document","arrows":"to"},{"from":"Create File or Folder","to":"Copy file with advanced options","label":"file_id","title":"Copy file with advanced options requires a file_id to copy a file","arrows":"to"},{"from":"Create File or Folder","to":"Delete file","label":"file_id","title":"Delete file requires a file_id to delete a file","arrows":"to"},{"from":"Create Folder","to":"Create Shortcut to File/Folder","label":"folder_id","title":"Create Shortcut to File/Folder requires a folder_id to create a shortcut","arrows":"to"},{"from":"Create Task List","to":"Clear tasks","label":"tasklist_id","title":"Clear tasks requires a tasklist_id to clear tasks","arrows":"to"},{"from":"Get spreadsheet","to":"Batch update spreadsheet","label":"spreadsheet_id","title":"Batch update spreadsheet requires a spreadsheet_id to update a spreadsheet","arrows":"to"},{"from":"Get spreadsheet","to":"Batch Clear Values By Data Filter","label":"spreadsheet_id","title":"Batch Clear Values By Data Filter requires a spreadsheet_id to clear values","arrows":"to"},{"from":"Get spreadsheet","to":"Batch Update Values by Data Filter","label":"spreadsheet_id","title":"Batch Update Values by Data Filter requires a spreadsheet_id to update values","arrows":"to"},{"from":"Get GitHub API root","to":"Create a blob","label":"url","title":"Create a blob requires the repository URL","arrows":"to"},{"from":"Create a blob","to":"Create a tree","label":"tree","title":"Create a tree requires the blob SHA","arrows":"to"},{"from":"Create a tree","to":"Create a commit","label":"tree","title":"Create a commit requires the tree SHA","arrows":"to"},{"from":"Create a commit","to":"Create a reference","label":"commit","title":"Create a reference requires a commit SHA","arrows":"to"}]);
+    
+    var container = document.getElementById('mynetwork');
+    var data = { nodes: nodes, edges: edges };
+    
+    var options = {
+      groups: {
+        google: { color: { background: "#4285F4", border: "#1A73E8" }, font: { color: "#fff" } },
+        github: { color: { background: "#24292F", border: "#57606A" }, font: { color: "#fff" } }
+      },
+      layout: {
+        hierarchical: {
+          enabled: true,
+          direction: 'LR', // Left-to-Right layout
+          sortMethod: 'directed',
+          levelSeparation: 300,
+          nodeSpacing: 100
+        }
+      },
+      physics: { 
+        enabled: false // Turned off for clean hierarchical rendering
+      },
+      nodes: { 
+        shape: 'box',
+        margin: 10
+      },
+      edges: { 
+        smooth: { type: 'cubicBezier' }, 
+        font: { align: 'middle', color: '#cbd5e1', strokeWidth: 0 }, 
+        color: '#94a3b8',
+        arrows: 'to'
+      }
+    };
+    
+    var network = new vis.Network(container, data, options);
+  </script>
+</body>
+</html>
+  

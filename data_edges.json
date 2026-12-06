@@ -1,0 +1,122 @@
+[
+  {
+    "sourceTool": "List ACL Rules",
+    "targetTool": "Delete ACL Rule",
+    "parameter": "rule_id",
+    "reason": "Delete ACL Rule requires a rule_id to delete an ACL rule"
+  },
+  {
+    "sourceTool": "List ACL Rules",
+    "targetTool": "Get ACL Rule",
+    "parameter": "rule_id",
+    "reason": "Get ACL Rule requires a rule_id to retrieve an ACL rule"
+  },
+  {
+    "sourceTool": "List ACL Rules",
+    "targetTool": "Patch ACL Rule",
+    "parameter": "rule_id",
+    "reason": "Patch ACL Rule requires a rule_id to update an ACL rule"
+  },
+  {
+    "sourceTool": "List ACL Rules",
+    "targetTool": "Update ACL Rule",
+    "parameter": "rule_id",
+    "reason": "Update ACL Rule requires a rule_id to update an ACL rule"
+  },
+  {
+    "sourceTool": "Batch Get Media Items",
+    "targetTool": "Batch Add Media Items",
+    "parameter": "media_item_ids",
+    "reason": "Batch Add Media Items requires media_item_ids to add media items"
+  },
+  {
+    "sourceTool": "Get Single Calendar by ID",
+    "targetTool": "Update Calendar",
+    "parameter": "calendar_id",
+    "reason": "Update Calendar requires a calendar_id to update a calendar"
+  },
+  {
+    "sourceTool": "Get Single Calendar by ID",
+    "targetTool": "Delete Calendar",
+    "parameter": "calendar_id",
+    "reason": "Delete Calendar requires a calendar_id to delete a calendar"
+  },
+  {
+    "sourceTool": "Get Color Definitions",
+    "targetTool": "Create Event",
+    "parameter": "color_id",
+    "reason": "Create Event requires a color_id to set the event color"
+  },
+  {
+    "sourceTool": "Create Document",
+    "targetTool": "Copy Google Document",
+    "parameter": "document_id",
+    "reason": "Copy Google Document requires a document_id to copy a document"
+  },
+  {
+    "sourceTool": "Create File or Folder",
+    "targetTool": "Copy file with advanced options",
+    "parameter": "file_id",
+    "reason": "Copy file with advanced options requires a file_id to copy a file"
+  },
+  {
+    "sourceTool": "Create File or Folder",
+    "targetTool": "Delete file",
+    "parameter": "file_id",
+    "reason": "Delete file requires a file_id to delete a file"
+  },
+  {
+    "sourceTool": "Create Folder",
+    "targetTool": "Create Shortcut to File/Folder",
+    "parameter": "folder_id",
+    "reason": "Create Shortcut to File/Folder requires a folder_id to create a shortcut"
+  },
+  {
+    "sourceTool": "Create Task List",
+    "targetTool": "Clear tasks",
+    "parameter": "tasklist_id",
+    "reason": "Clear tasks requires a tasklist_id to clear tasks"
+  },
+  {
+    "sourceTool": "Get spreadsheet",
+    "targetTool": "Batch update spreadsheet",
+    "parameter": "spreadsheet_id",
+    "reason": "Batch update spreadsheet requires a spreadsheet_id to update a spreadsheet"
+  },
+  {
+    "sourceTool": "Get spreadsheet",
+    "targetTool": "Batch Clear Values By Data Filter",
+    "parameter": "spreadsheet_id",
+    "reason": "Batch Clear Values By Data Filter requires a spreadsheet_id to clear values"
+  },
+  {
+    "sourceTool": "Get spreadsheet",
+    "targetTool": "Batch Update Values by Data Filter",
+    "parameter": "spreadsheet_id",
+    "reason": "Batch Update Values by Data Filter requires a spreadsheet_id to update values"
+  },
+  {
+    "sourceTool": "Get GitHub API root",
+    "targetTool": "Create a blob",
+    "parameter": "url",
+    "reason": "Create a blob requires the repository URL"
+  },
+  {
+    "sourceTool": "Create a blob",
+    "targetTool": "Create a tree",
+    "parameter": "tree",
+    "reason": "Create a tree requires the blob SHA"
+  },
+  {
+    "sourceTool": "Create a tree",
+    "targetTool": "Create a commit",
+    "parameter": "tree",
+    "reason": "Create a commit requires the tree SHA"
+  },
+  {
+    "sourceTool": "Create a commit",
+    "targetTool": "Create a reference",
+    "parameter": "commit",
+    "reason": "Create a reference requires a commit SHA"
+  }
+]

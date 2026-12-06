@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Environment variables & secrets
+.env
+.env.*
+
+# Archives / compressed backups
+*.zip
+*.rar
+
+# TypeScript build output (if you compile later)
+dist/
+build/
+*.tsbuildinfo
+
+# Logs
+npm-debug.log*
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
