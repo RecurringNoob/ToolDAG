@@ -19,7 +19,8 @@ export interface InferResult {
   failedBatches: number;
 }
 
-const MAX_CATALOGUE = 300;
+/** Largest producer list sent whole. Bigger toolkits get a per-batch list of suggested producers instead. */
+export const MAX_CATALOGUE = 300;
 const PROMPT_DESCRIPTION = 160;
 
 /** Extract the first complete JSON array from a model reply, tolerating code fences and surrounding prose. */
@@ -50,18 +51,32 @@ export function parseJsonArray(text: string): unknown[] {
   throw new Error("unterminated JSON array");
 }
 
+const producersOf = (tools: ToolInfo[], toolkit: string): ToolInfo[] =>
+  tools.filter((t) => t.toolkit === toolkit && !isDestructive(t.slug) && verbRank(t.slug) <= 1);
+
 /** Tools worth listing as possible producers: read and create tools, never destructive ones. */
 export function producerCatalogue(tools: ToolInfo[], toolkit: string): ToolInfo[] {
-  return tools
-    .filter((t) => t.toolkit === toolkit && !isDestructive(t.slug) && verbRank(t.slug) <= 1)
-    .slice(0, MAX_CATALOGUE);
+  return producersOf(tools, toolkit).slice(0, MAX_CATALOGUE);
+}
+
+/**
+ * The producers to show the model for one batch of consumers. A small toolkit is listed whole, so the model can
+ * find producers the matcher missed. A large one (GitHub's API has hundreds) would not fit in a prompt, so only
+ * the producers the matcher suggested for this batch are listed; the model then confirms or rejects them.
+ */
+export function catalogueForBatch(batch: ToolInfo[], candidates: ParamCandidates[], tools: ToolInfo[], toolkit: string): ToolInfo[] {
+  const all = producersOf(tools, toolkit);
+  if (all.length <= MAX_CATALOGUE) return all;
+  const consumers = new Set(batch.map((t) => t.slug));
+  const suggested = new Set(candidates.filter((c) => consumers.has(c.target)).flatMap((c) => c.candidates.map((x) => x.producer)));
+  return all.filter((t) => suggested.has(t.slug));
 }
 
 export function buildPrompt(batch: ToolInfo[], candidates: ParamCandidates[], catalogue: ToolInfo[]): string {
-  const suggestions = new Map<string, Record<string, { producer: string; field: string }[]>>();
+  const suggestions = new Map<string, Record<string, { producer: string; field: string; match: string }[]>>();
   for (const c of candidates) {
     const forTool = suggestions.get(c.target) ?? {};
-    forTool[c.parameter] = c.candidates.map(({ producer, field }) => ({ producer, field }));
+    forTool[c.parameter] = c.candidates.map(({ producer, field, strength }) => ({ producer, field, match: strength }));
     suggestions.set(c.target, forTool);
   }
 
@@ -82,6 +97,8 @@ Rules:
 - Use tool slugs exactly as written. Never invent tools or parameters.
 - "targetTool" must be one of the CONSUMERS. "sourceTool" must be one of the CATALOGUE slugs.
 - Prefer a suggested producer when it fits; pick another catalogue tool only if it clearly returns the value.
+- Each suggestion has a "match": "exact" and "noun" are strong; "field" only means a field with the same name exists in a tool about something else, so accept it only if that tool is a sensible source of the value.
+- Tools from a different scope (for-org, for-repo, for-user) are not interchangeable.
 - Prefer read tools (list, get, search) over create tools.
 - Respond with ONLY a JSON object, no prose and no code fences. Use an empty "edges" array if there are no dependencies.
 
@@ -107,8 +124,10 @@ export async function inferEdges(options: InferOptions): Promise<InferResult> {
   const jobs: { batch: ToolInfo[]; catalogue: ToolInfo[] }[] = [];
   for (const toolkit of toolkits) {
     const inToolkit = consumers.filter((t) => t.toolkit === toolkit);
-    const catalogue = producerCatalogue(tools, toolkit);
-    for (let i = 0; i < inToolkit.length; i += batchSize) jobs.push({ batch: inToolkit.slice(i, i + batchSize), catalogue });
+    for (let i = 0; i < inToolkit.length; i += batchSize) {
+      const batch = inToolkit.slice(i, i + batchSize);
+      jobs.push({ batch, catalogue: catalogueForBatch(batch, candidates, tools, toolkit) });
+    }
   }
 
   const edges: unknown[] = [];

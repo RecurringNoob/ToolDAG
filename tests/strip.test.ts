@@ -15,22 +15,32 @@ const raw: RawTool = {
   outputParameters: {
     type: "object",
     properties: {
-      successful: { type: "boolean" },
-      error: { type: "string" },
-      data: {
-        type: "object",
-        properties: {
-          items: { type: "array", items: { type: "object", properties: { number: { type: "integer" }, user: { type: "object", properties: { login: { type: "string" } } } } } },
-          total: { type: "integer" },
-        },
+      items: {
+        type: "array",
+        items: { type: "object", properties: { user: { type: "object", properties: { login: { type: "string" } } }, number: { type: "integer" } } },
       },
+      total: { type: "integer" },
     },
   },
 };
 
 describe("flattenOutputs", () => {
-  test("unwraps the data envelope, skips envelope fields and marks arrays", () => {
-    expect(flattenOutputs(raw.outputParameters)).toEqual(["items[].number", "items[].user.login", "total"]);
+  test("lists the shallowest fields first and marks arrays", () => {
+    // `number` is declared after `user` but is listed first: an item's own fields come before nested objects.
+    expect(flattenOutputs(raw.outputParameters)).toEqual(["total", "items[].number", "items[].user.login"]);
+  });
+
+  test("does not special-case fields named `data`, `error` or `successful`", () => {
+    const schema = { type: "object", properties: { successful: { type: "boolean" }, error: { type: "string" }, data: { type: "string" } } };
+    expect(flattenOutputs(schema)).toEqual(["successful", "error", "data"]);
+  });
+
+  test("caps the number of paths but never hides a shallow field behind a deep one", () => {
+    const wide = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`field${i}`, { type: "string" }]));
+    const schema = { type: "object", properties: { nested: { type: "object", properties: wide }, id: { type: "integer" } } };
+    const paths = flattenOutputs(schema);
+    expect(paths).toHaveLength(60);
+    expect(paths[0]).toBe("id");
   });
 
   test("returns an empty list when there is no schema", () => {
@@ -39,7 +49,7 @@ describe("flattenOutputs", () => {
 });
 
 describe("stripTool", () => {
-  test("reads inputParameters (the SDK field name) and splits required from optional", () => {
+  test("splits required from optional inputs and records their types", () => {
     const tool = stripTool(raw)!;
     expect(tool.required).toEqual({ owner: "string", repo: "string" });
     expect(tool.optional).toEqual(["state", "page"]);
@@ -57,12 +67,18 @@ describe("stripTool", () => {
     expect(stripTool({ ...raw, description: "x".repeat(1000) })!.description).toHaveLength(240);
   });
 
-  test("derives the toolkit from the slug when the SDK omits it", () => {
+  test("derives the toolkit from the slug when none is given", () => {
     expect(stripTool({ slug: "SLACK_SEND_MESSAGE" })!.toolkit).toBe("slack");
   });
 
   test("returns null for a tool with no identifier", () => {
     expect(stripTool({ description: "orphan" })).toBeNull();
+  });
+
+  test("keeps response schema names only when there are some", () => {
+    expect(stripTool({ ...raw, resources: ["AclRule"] })!.resources).toEqual(["AclRule"]);
+    expect(stripTool({ ...raw, resources: [] })).not.toHaveProperty("resources");
+    expect(stripTool(raw)).not.toHaveProperty("resources");
   });
 });
 

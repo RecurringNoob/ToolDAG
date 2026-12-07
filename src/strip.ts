@@ -1,10 +1,8 @@
 import type { JsonSchemaObject, RawTool, ToolInfo } from "./types.ts";
 
 const MAX_DESCRIPTION = 240;
-const MAX_OUTPUT_PATHS = 40;
+const MAX_OUTPUT_PATHS = 60;
 const MAX_DEPTH = 4;
-/** Envelope fields Composio adds to every response; they never carry data for a downstream tool. */
-const ENVELOPE_FIELDS = new Set(["successful", "successfull", "error", "log_id"]);
 
 function typeOf(prop: any): string {
   const t = prop?.type;
@@ -13,36 +11,32 @@ function typeOf(prop: any): string {
 }
 
 /**
- * Collect the dotted path of every leaf field in a JSON schema.
- * Arrays are marked with `[]`, e.g. `items[].id`.
+ * Collect the dotted path of every leaf field in a JSON schema, shallowest first.
+ * Arrays of objects are marked with `[]`, e.g. `items[].id`. Breadth-first order means an item's own
+ * fields (`id`, `number`) are always listed before fields of nested objects (`user.login`), so the
+ * path cap never hides the fields that matter most for matching.
  */
 export function flattenOutputs(schema: JsonSchemaObject | undefined): string[] {
   const out: string[] = [];
+  let level: { props: Record<string, any>; prefix: string }[] = [{ props: schema?.properties ?? {}, prefix: "" }];
 
-  const walk = (props: Record<string, any> | undefined, prefix: string, depth: number) => {
-    if (!props) return;
-    for (const [key, prop] of Object.entries(props)) {
-      if (out.length >= MAX_OUTPUT_PATHS) return;
-      const path = prefix ? `${prefix}.${key}` : key;
-      const isObject = prop?.type === "object" && prop.properties;
-      const isObjectArray = prop?.type === "array" && prop.items?.type === "object" && prop.items.properties;
-      if (depth < MAX_DEPTH && isObject) walk(prop.properties, path, depth + 1);
-      else if (depth < MAX_DEPTH && isObjectArray) walk(prop.items.properties, `${path}[]`, depth + 1);
-      else out.push(path);
+  for (let depth = 0; level.length && depth <= MAX_DEPTH; depth++) {
+    const next: typeof level = [];
+    for (const { props, prefix } of level) {
+      for (const [key, prop] of Object.entries(props)) {
+        const path = prefix ? `${prefix}.${key}` : key;
+        if (depth < MAX_DEPTH && prop?.type === "object" && prop.properties) next.push({ props: prop.properties, prefix: path });
+        else if (depth < MAX_DEPTH && prop?.type === "array" && prop.items?.type === "object" && prop.items.properties)
+          next.push({ props: prop.items.properties, prefix: `${path}[]` });
+        else if (out.length < MAX_OUTPUT_PATHS) out.push(path);
+      }
     }
-  };
-
-  const root = schema?.properties ?? {};
-  for (const [key, prop] of Object.entries(root)) {
-    if (ENVELOPE_FIELDS.has(key)) continue;
-    // Composio wraps the payload in a top-level `data` object; unwrap it so paths start at the payload.
-    if (key === "data" && prop?.type === "object" && prop.properties) walk(prop.properties, "", 0);
-    else walk({ [key]: prop }, "", 0);
+    level = next;
   }
   return out;
 }
 
-/** Reduce a raw SDK tool to the fields needed for dependency analysis. Returns null if it has no identifier. */
+/** Reduce a raw tool definition to the fields needed for dependency analysis. Returns null if it has no identifier. */
 export function stripTool(raw: RawTool): ToolInfo | null {
   const slug = raw.slug ?? raw.name;
   if (!slug) return null;
@@ -62,6 +56,7 @@ export function stripTool(raw: RawTool): ToolInfo | null {
     required,
     optional,
     outputs: flattenOutputs(raw.outputParameters),
+    ...(raw.resources?.length ? { resources: raw.resources } : {}),
   };
 }
 

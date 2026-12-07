@@ -4,18 +4,17 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { resolvePlan, removeCycles, graphStats, type Plan } from "./graph.ts";
 import { connectGemini, DEFAULT_GEMINI_MODEL, type LlmClient } from "./llm.ts";
+import { loadSpec, openApiToRawTools } from "./openapi.ts";
 import { buildEdges } from "./pipeline.ts";
 import { renderGraphHTML, VIS_NETWORK_SRC } from "./render.ts";
 import { stripTools } from "./strip.ts";
 import type { Edge, RawTool, ToolInfo } from "./types.ts";
 import { indexTools, validateEdges } from "./validate.ts";
 
-const DEFAULT_TOOLKITS = "googlesuper,github";
-
 const USAGE = `ToolDAG: infer and visualize prerequisite relationships between API tools.
 
 Usage:
-  bun run src/index.ts build [options]    Fetch tools, infer edges, write the graph
+  bun run src/index.ts build [options]    Read tools, infer edges, write the graph
   bun run src/index.ts render [options]   Rebuild graph.html from saved data (offline)
   bun run src/index.ts validate [options] Re-check saved edges against saved tools
   bun run src/index.ts plan <TOOL> [options]
@@ -23,9 +22,9 @@ Usage:
 
 Options:
   --out <dir>          Output directory (default: out)
-  --toolkits <a,b>     build: Composio toolkit slugs (default: ${DEFAULT_TOOLKITS})
-  --limit <n>          build: max tools fetched per toolkit (default: 1000)
-  --from-tools <file>  build: reuse a saved tools.json instead of fetching
+  --openapi <spec>     build: OpenAPI 3 spec as [name=]path-or-URL (JSON or YAML). Repeat for several APIs.
+  --include <regex>    build: keep only tools whose slug matches, e.g. '^(issues|pulls)/'
+  --from-tools <file>  build: reuse a saved tools.json instead of reading specs
   --no-llm             build: schema matching only, no model calls
   --model <id>         build: Gemini model (default: ${DEFAULT_GEMINI_MODEL}, or TOOLDAG_MODEL)
   --batch-size <n>     build: consumer tools per model request (default: 15)
@@ -37,8 +36,8 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     out: { type: "string", default: "out" },
-    toolkits: { type: "string", default: DEFAULT_TOOLKITS },
-    limit: { type: "string", default: "1000" },
+    openapi: { type: "string", multiple: true },
+    include: { type: "string" },
     "from-tools": { type: "string" },
     "no-llm": { type: "boolean", default: false },
     model: { type: "string" },
@@ -66,30 +65,53 @@ const readJson = async <T>(file: string): Promise<T> => {
 
 const writeJson = (file: string, value: unknown) => writeFile(file, JSON.stringify(value, null, 2) + "\n", "utf8");
 
-async function fetchTools(toolkits: string[], limit: number): Promise<ToolInfo[]> {
-  if (!process.env.COMPOSIO_API_KEY) throw new Error("COMPOSIO_API_KEY is not set (put it in .env or pass --from-tools)");
-  const { Composio } = await import("@composio/core");
-  const composio = new Composio();
+const slugify = (text: string | undefined): string => (text ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 
+/** Split `github=./api.json` into a name and a location. Windows paths and URLs contain no `name=` prefix. */
+function splitSource(source: string): { name?: string; location: string } {
+  const match = /^([A-Za-z][\w-]*)=(.+)$/.exec(source);
+  return match ? { name: match[1]!, location: match[2]! } : { location: source };
+}
+
+async function toolsFromSpecs(sources: string[], include: RegExp | undefined): Promise<ToolInfo[]> {
   const raw: RawTool[] = [];
-  for (const toolkit of toolkits) {
-    const batch = await composio.tools.getRawComposioTools({ toolkits: [toolkit], limit });
-    console.log(`fetched ${batch.length} tools from ${toolkit}`);
-    if (batch.length >= limit) console.warn(`  warning: hit --limit ${limit}; ${toolkit} may have more tools. Raise --limit.`);
-    raw.push(...batch);
+  const used = new Set<string>();
+  for (const source of sources) {
+    const { name, location } = splitSource(source);
+    const spec = await loadSpec(location);
+    const stem = (location.split(/[\\/]/).pop() ?? "").replace(/\.[^.]+$/, "");
+    const base = name ?? (slugify(spec.info?.title) || slugify(stem) || "api");
+    let toolkit = base;
+    for (let n = 2; used.has(toolkit); n++) toolkit = `${base}-${n}`;
+    used.add(toolkit);
+
+    const converted = openApiToRawTools(spec, toolkit);
+    console.log(`${toolkit}: ${converted.length} operations from ${location}`);
+    raw.push(...converted);
   }
-  return stripTools(raw);
+  const tools = stripTools(raw);
+  return include ? tools.filter((t) => include.test(t.slug)) : tools;
 }
 
 async function build() {
   const out = values.out!;
-  const toolkits = values.toolkits!.split(",").map((s) => s.trim()).filter(Boolean);
+  const specs = values.openapi ?? [];
+  if (!values["from-tools"] && specs.length === 0) {
+    throw new Error("nothing to build from: pass --openapi <spec> (repeatable) or --from-tools <tools.json>");
+  }
+  let include: RegExp | undefined;
+  try {
+    include = values.include ? new RegExp(values.include) : undefined;
+  } catch (error) {
+    throw new Error(`invalid --include pattern: ${(error as Error).message}`);
+  }
   await mkdir(out, { recursive: true });
   const file = paths(out);
 
   const tools = values["from-tools"]
-    ? await readJson<ToolInfo[]>(values["from-tools"])
-    : await fetchTools(toolkits, Number(values.limit));
+    ? await readJson<ToolInfo[]>(values["from-tools"]).then((saved) => (include ? saved.filter((t) => include.test(t.slug)) : saved))
+    : await toolsFromSpecs(specs, include);
+  if (tools.length === 0) throw new Error("no tools to analyse" + (include ? ` (--include ${include} matched nothing)` : ""));
   await writeJson(file.tools, tools);
   const withSchema = tools.filter((t) => Object.keys(t.required).length || t.outputs.length).length;
   console.log(`${tools.length} tools (${withSchema} with usable schemas)`);

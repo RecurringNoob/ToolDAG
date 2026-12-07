@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { LlmClient } from "../src/llm.ts";
 import { buildEdges } from "../src/pipeline.ts";
-import { findBackEdges } from "../src/graph.ts";
+import { hasCycle } from "../src/graph.ts";
 import { tools } from "./fixtures.ts";
 
 /** Answers the first request with `reply` and every later request (other toolkits' batches) with no edges. */
@@ -25,7 +25,7 @@ describe("buildEdges without a model", () => {
       expect.objectContaining({ sourceTool: "GITHUB_CREATE_A_TREE", targetTool: "GITHUB_CREATE_A_COMMIT", parameter: "tree_sha" }),
     );
     expect(stats.edges).toBe(edges.length);
-    expect(findBackEdges(edges).size).toBe(0);
+    expect(hasCycle(edges)).toBe(false);
   });
 
   test("is deterministic", async () => {
@@ -60,7 +60,7 @@ describe("buildEdges with a model", () => {
   test("removes model edges that would create a cycle", async () => {
     const backwards = { sourceTool: "GITHUB_CREATE_A_REFERENCE", targetTool: "GITHUB_CREATE_A_BLOB", parameter: "content", reason: "bad" };
     const { edges, dropped } = await buildEdges({ tools, client: clientReplying([backwards]), retryDelayMs: 0 });
-    expect(findBackEdges(edges).size).toBe(0);
+    expect(hasCycle(edges)).toBe(false);
     expect(dropped.some((d) => d.reason === "creates_cycle")).toBe(true);
   });
 });

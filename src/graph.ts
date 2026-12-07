@@ -1,8 +1,10 @@
-import { verbRank } from "./candidates.ts";
+import { isCollectionRead, verbRank } from "./candidates.ts";
 import { edgeKey, type Edge, type ToolInfo } from "./types.ts";
 
-/** Edges that close a cycle in a depth-first walk. Removing them leaves a DAG. Deterministic for a given edge list. */
-export function findBackEdges(edges: Edge[]): Set<string> {
+const EVIDENCE_RANK = { both: 0, schema: 1, llm: 2 } as const;
+
+/** Find one cycle, returned as its edges in order, or null if the graph is acyclic. Deterministic for a given edge list. */
+function findCycle(edges: Edge[]): Edge[] | null {
   const out = new Map<string, Edge[]>();
   const nodes = new Set<string>();
   for (const e of edges) {
@@ -12,30 +14,64 @@ export function findBackEdges(edges: Edge[]): Set<string> {
   for (const list of out.values()) list.sort((a, b) => a.targetTool.localeCompare(b.targetTool) || a.parameter.localeCompare(b.parameter));
 
   const state = new Map<string, "visiting" | "done">();
-  const back = new Set<string>();
+  const path: Edge[] = [];
 
-  const visit = (node: string) => {
+  const visit = (node: string): Edge[] | null => {
     state.set(node, "visiting");
     for (const e of out.get(node) ?? []) {
       const next = state.get(e.targetTool);
-      if (next === "visiting") back.add(edgeKey(e));
-      else if (!next) visit(e.targetTool);
+      if (next === "visiting") {
+        const from = path.findIndex((p) => p.sourceTool === e.targetTool);
+        return [...(from === -1 ? [] : path.slice(from)), e];
+      }
+      if (!next) {
+        path.push(e);
+        const found = visit(e.targetTool);
+        if (found) return found;
+        path.pop();
+      }
     }
     state.set(node, "done");
+    return null;
   };
-  for (const node of [...nodes].sort()) if (!state.has(node)) visit(node);
-  return back;
+  for (const node of [...nodes].sort()) {
+    if (state.has(node)) continue;
+    const found = visit(node);
+    if (found) return found;
+  }
+  return null;
 }
 
+/** True if any cycle exists. */
+export const hasCycle = (edges: Edge[]): boolean => findCycle(edges) !== null;
+
+/**
+ * Of the edges in a cycle, the one least worth keeping: model-only before schema-backed, then update/upload
+ * producers before read ones, then `get` producers before `list` producers (a `get` that returns a parent's id
+ * as a plain foreign-key field is a worse source than the `list` that enumerates it).
+ */
+function weakest(cycle: Edge[]): Edge {
+  const score = (e: Edge) => EVIDENCE_RANK[e.evidence] * 10 + verbRank(e.sourceTool) * 2 + (isCollectionRead(e.sourceTool) ? 0 : 1);
+  return cycle.reduce((worst, e) => {
+    const diff = score(e) - score(worst);
+    return diff > 0 || (diff === 0 && edgeKey(e) > edgeKey(worst)) ? e : worst;
+  });
+}
+
+/**
+ * Remove edges until no cycle is left. Each cycle loses its weakest edge, so when a sensible
+ * `list -> get` link is tangled with a bogus `update -> list` link, the bogus one goes.
+ */
 export function removeCycles(edges: Edge[]): { edges: Edge[]; removed: Edge[] } {
-  const back = findBackEdges(edges);
-  return {
-    edges: edges.filter((e) => !back.has(edgeKey(e))),
-    removed: edges.filter((e) => back.has(edgeKey(e))),
-  };
+  const removed = new Set<string>();
+  let remaining = edges;
+  for (let cycle = findCycle(remaining); cycle; cycle = findCycle(remaining)) {
+    const drop = weakest(cycle);
+    removed.add(edgeKey(drop));
+    remaining = remaining.filter((e) => edgeKey(e) !== edgeKey(drop));
+  }
+  return { edges: remaining, removed: edges.filter((e) => removed.has(edgeKey(e))) };
 }
-
-const EVIDENCE_RANK = { both: 0, schema: 1, llm: 2 } as const;
 
 /** Order candidate producers for one parameter: agreed-on first, then read tools before create tools. */
 export function rankEdges(edges: Edge[]): Edge[] {

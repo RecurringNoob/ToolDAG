@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { graphStats, rankEdges, removeCycles, resolvePlan } from "../src/graph.ts";
+import { graphStats, hasCycle, rankEdges, removeCycles, resolvePlan } from "../src/graph.ts";
 import type { Edge } from "../src/types.ts";
 import { tool, tools } from "./fixtures.ts";
 
@@ -23,6 +23,39 @@ describe("removeCycles", () => {
     expect(removed).toHaveLength(1);
     expect(removeCycles(kept).removed).toEqual([]);
     expect(kept).toHaveLength(3);
+  });
+
+  test("drops the weakest edge of a cycle: a model-only or update-tool edge before a list-tool edge", () => {
+    // list -> get is the sensible link; update -> list closes a cycle through it.
+    const sensible = edge("X_LIST_THINGS", "X_GET_THING", "thing_id");
+    const bogus = edge("X_UPDATE_THING", "X_LIST_THINGS", "parent_id");
+    const back = edge("X_GET_THING", "X_UPDATE_THING", "thing_id");
+    const { edges: kept, removed } = removeCycles([sensible, bogus, back]);
+    expect(removed).toEqual([bogus]);
+    expect(kept).toEqual([sensible, back]);
+    // Same answer whichever order the edges arrive in.
+    expect(removeCycles([back, bogus, sensible]).removed).toEqual([bogus]);
+  });
+
+  test("between two read tools, keeps the list producer and drops the get that only echoes a foreign key", () => {
+    const real = edge("X_LIST_RUNS", "X_GET_RUN", "run_id");
+    const foreignKey = edge("X_GET_RUN", "X_LIST_RUNS", "workflow_id");
+    expect(removeCycles([real, foreignKey]).removed).toEqual([foreignKey]);
+    expect(removeCycles([foreignKey, real]).removed).toEqual([foreignKey]);
+  });
+
+  test("prefers to remove a model-only edge over a schema-backed one", () => {
+    const schema = edge("X_LIST_A", "X_GET_B", "p", "schema");
+    const llm = edge("X_LIST_B", "X_LIST_A", "q", "llm");
+    const closing = edge("X_GET_B", "X_LIST_B", "r", "schema");
+    expect(removeCycles([schema, llm, closing]).removed).toEqual([llm]);
+  });
+
+  test("removes several independent cycles", () => {
+    const edges = [edge("A", "B", "x"), edge("B", "A", "y"), edge("C", "D", "x"), edge("D", "C", "y")];
+    const { edges: kept, removed } = removeCycles(edges);
+    expect(removed).toHaveLength(2);
+    expect(hasCycle(kept)).toBe(false);
   });
 
   test("is deterministic regardless of input order", () => {

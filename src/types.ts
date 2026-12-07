@@ -1,12 +1,14 @@
 import { z } from "zod";
 
-/** Minimal structural view of a raw tool as returned by `@composio/core`. */
+/** Source-neutral tool definition produced by an adapter (see `openapi.ts`) before it is compressed to a `ToolInfo`. */
 export interface RawTool {
   slug?: string;
   name?: string;
   description?: string;
   isDeprecated?: boolean;
   toolkit?: { slug: string; name?: string };
+  /** Names of the response schemas (for example `AclRule`), a hint about which resource the tool returns. */
+  resources?: string[];
   inputParameters?: JsonSchemaObject;
   outputParameters?: JsonSchemaObject;
 }
@@ -32,6 +34,8 @@ export interface ToolInfo {
   optional: string[];
   /** Dotted paths of response fields, e.g. `items[].id`. */
   outputs: string[];
+  /** Names of the response schemas, e.g. `AclRule`. Optional; absent in data saved by older versions. */
+  resources?: string[];
 }
 
 /** How an edge was discovered. `both` means schema matching and the LLM agreed. */
