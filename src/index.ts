@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { resolvePlan, removeCycles, graphStats, type Plan } from "./graph.ts";
 import { connectGemini, DEFAULT_GEMINI_MODEL, type LlmClient } from "./llm.ts";
+import { formatScore, makeSheet, scoreSheet, type LabelSheet } from "./evalset.ts";
 import { loadSpec, openApiToRawTools } from "./openapi.ts";
 import { buildEdges } from "./pipeline.ts";
 import { renderGraphHTML, VIS_NETWORK_SRC } from "./render.ts";
@@ -19,6 +20,10 @@ Usage:
   bun run src/index.ts validate [options] Re-check saved edges against saved tools
   bun run src/index.ts plan <TOOL> [options]
                                           Show what must happen before TOOL can run
+  bun run src/index.ts eval init [options]
+                                          Write a sample of inputs for you to label by hand
+  bun run src/index.ts eval score <sheet.json>
+                                          Compute precision and recall from a labelled sheet
 
 Options:
   --out <dir>          Output directory (default: out)
@@ -29,7 +34,10 @@ Options:
   --model <id>         build: Gemini model (default: ${DEFAULT_GEMINI_MODEL}, or TOOLDAG_MODEL)
   --batch-size <n>     build: consumer tools per model request (default: 15)
   --vis-src <url>      render/build: where to load vis-network from
-  --json               plan: print JSON instead of text
+  --json               plan/eval score: print JSON instead of text
+  --sample <n>         eval init: how many inputs to put in the sheet (default: 50)
+  --seed <n>           eval init: random seed, so the same sample can be redrawn (default: 1)
+  --sheet <file>       eval init: where to write the sheet (default: <out>/labels.json)
 `;
 
 const { values, positionals } = parseArgs({
@@ -44,6 +52,9 @@ const { values, positionals } = parseArgs({
     "batch-size": { type: "string", default: "15" },
     "vis-src": { type: "string" },
     json: { type: "boolean", default: false },
+    sample: { type: "string", default: "50" },
+    seed: { type: "string", default: "1" },
+    sheet: { type: "string" },
     help: { type: "boolean", short: "h", default: false },
   },
 });
@@ -196,7 +207,26 @@ async function plan() {
   console.log(values.json ? JSON.stringify(result, null, 2) : formatPlan(result));
 }
 
-const commands: Record<string, () => Promise<void>> = { build, render, validate, plan };
+async function evaluate() {
+  const sub = positionals[1];
+  if (sub === "init") {
+    const file = paths(values.out!);
+    const [tools, edges] = await Promise.all([readJson<ToolInfo[]>(file.tools), readJson<Edge[]>(file.edges)]);
+    const sheet = makeSheet(tools, edges, { size: Number(values.sample), seed: Number(values.seed) });
+    const target = values.sheet ?? join(values.out!, "labels.json");
+    await writeJson(target, sheet);
+    console.log(`wrote ${target}: ${sheet.sample.slotsInSheet} of ${sheet.sample.slotsInSpec} inputs to label`);
+  } else if (sub === "score") {
+    const sheetFile = positionals[2];
+    if (!sheetFile) throw new Error("usage: eval score <sheet.json>");
+    const score = scoreSheet(await readJson<LabelSheet>(sheetFile));
+    console.log(values.json ? JSON.stringify(score, null, 2) : formatScore(score));
+  } else {
+    throw new Error("usage: eval init | eval score <sheet.json>");
+  }
+}
+
+const commands: Record<string, () => Promise<void>> = { build, render, validate, plan, eval: evaluate };
 const command = positionals[0];
 
 if (values.help || !command || !commands[command]) {

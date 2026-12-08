@@ -92,9 +92,20 @@ export function isCollectionRead(slug: string): boolean {
 
 const ACTION_WORDS = new Set([...READ_VERBS, ...DESTRUCTIVE, "CREATE", "UPDATE", "PATCH", "SET", "ADD", "INSERT", "WATCH", "STOP", "FOR", "A", "AN", "THE", "OF", "IN", "TO", "BY", "WITH", "FROM", "AND", "ON"]);
 
+/**
+ * Fold an upper-case English word to its singular so `COMMENTS`/`COMMENT` and `STATUSES`/`STATUS` compare equal.
+ * Only plural endings that are safe to undo are handled; words like `RELEASES` and `RESPONSES` lose just the `S`.
+ */
+export function singular(word: string): string {
+  if (word.length > 4 && word.endsWith("IES")) return `${word.slice(0, -3)}Y`; // REPOSITORIES -> REPOSITORY
+  if (/(SS|X|Z|CH|SH)ES$/.test(word) || word.endsWith("TUSES")) return word.slice(0, -2); // BRANCHES, STATUSES
+  if (/(SS|US|IS)$/.test(word)) return word; // STATUS, ACCESS, ANALYSIS stay as they are
+  return word.endsWith("S") ? word.slice(0, -1) : word;
+}
+
 /** The distinguishing words of a tool name: no verbs or filler, plurals folded (`COMMENTS` and `COMMENT` match). */
 function subjectWords(slug: string): Set<string> {
-  return new Set(tokens(slug).filter((t) => !ACTION_WORDS.has(t)).map((t) => t.replace(/S$/, "")));
+  return new Set(tokens(slug).filter((t) => !ACTION_WORDS.has(t)).map(singular));
 }
 
 /**
@@ -110,7 +121,7 @@ function ownNoun(slug: string): string {
 
   if (segments.length > 1 && lastBeforeScope.length > 1) {
     const subject = lastBeforeScope.filter((t) => !ACTION_WORDS.has(t));
-    if (subject.length) return subject[subject.length - 1]!.replace(/S$/, "").toLowerCase();
+    if (subject.length) return singular(subject[subject.length - 1]!).toLowerCase();
   }
   const base = segments.length > 1 ? segments.slice(0, -1).join(".") : slug;
   return [...subjectWords(base)].pop() ?? "";
@@ -205,11 +216,16 @@ export function findCandidates(tools: ToolInfo[], options: CandidateOptions = {}
       const have = new Set(Object.keys(target.required).map(norm));
       const extraInputs = (slug: string) => Object.keys(bySlug.get(slug)?.required ?? {}).filter((p) => !have.has(norm(p))).length;
 
+      // A producer whose response *is* the noun (`Calendar` for `calendarId`) beats one whose response merely mentions it
+      // (`CalendarListEntry`, which `calendarList.insert` returns for a calendar the caller must already know the id of).
+      const returnsNoun = (slug: string) => !!noun && !!bySlug.get(slug)?.resources?.some((r) => norm(r) === noun);
+
       const ranked = [...found.values()].sort(
         (a, b) =>
           STRENGTH_ORDER[a.strength] - STRENGTH_ORDER[b.strength] ||
           Number(!!a.scopeMismatch) - Number(!!b.scopeMismatch) ||
           affinity(b.producer, target.slug) - affinity(a.producer, target.slug) ||
+          Number(returnsNoun(b.producer)) - Number(returnsNoun(a.producer)) ||
           extraInputs(a.producer) - extraInputs(b.producer) ||
           verbRank(a.producer) - verbRank(b.producer) ||
           a.producer.localeCompare(b.producer),

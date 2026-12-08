@@ -10,6 +10,7 @@
     "validate": "node src/index.ts validate",
     "plan": "node src/index.ts plan",
     "test": "bun test",
+    "eval": "node src/index.ts eval",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [

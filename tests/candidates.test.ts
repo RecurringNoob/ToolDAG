@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { findCandidates, isDestructive, isIdLike, schemaEdges, splitParam, verbRank } from "../src/candidates.ts";
+import { affinity, findCandidates, isDestructive, isIdLike, schemaEdges, singular, splitParam, verbRank } from "../src/candidates.ts";
+import type { ToolInfo } from "../src/types.ts";
 import { tool, tools } from "./fixtures.ts";
 
 const forParam = (target: string, parameter: string, opts = {}) =>
@@ -109,5 +110,61 @@ describe("schemaEdges", () => {
     ];
     const noun = schemaEdges(findCandidates(many));
     expect(noun.map((e) => e.sourceTool)).toEqual(["K_LIST_WIDGETS", "K_SEARCH_WIDGETS"]);
+  });
+});
+
+/** A tool with the names of the response schemas it returns, as the OpenAPI reader records them. */
+const returning = (resources: string[], ...args: Parameters<typeof tool>): ToolInfo => ({ ...tool(...args), resources });
+
+describe("singular", () => {
+  test.each([
+    ["COMMENTS", "COMMENT"],
+    ["STATUSES", "STATUS"],
+    ["STATUS", "STATUS"],
+    ["BRANCHES", "BRANCH"],
+    ["CLASSES", "CLASS"],
+    ["REPOSITORIES", "REPOSITORY"],
+    ["RELEASES", "RELEASE"],
+    ["RESPONSES", "RESPONSE"],
+    ["ISSUES", "ISSUE"],
+    ["ACCESS", "ACCESS"],
+    ["REF", "REF"],
+  ])("%s -> %s", (word, expected) => {
+    expect(singular(word)).toBe(expected);
+  });
+
+  test("a plural and its singular always compare equal", () => {
+    expect(affinity("repos/list-deployment-statuses", "repos/get-deployment-status")).toBe(1);
+  });
+});
+
+describe("producers that tie on name similarity", () => {
+  // Names mirror Google Calendar: `calendarList.insert` sorts before `calendars.insert`, which used to decide the tie.
+  const calendar = [
+    returning(["CalendarListEntry"], "cal.calendarList.insert", "Insert", "k", {}, ["id", "summary"]),
+    returning(["Calendar"], "cal.calendars.insert", "Insert", "k", {}, ["id", "summary"]),
+    returning(["CalendarList", "CalendarListEntry"], "cal.calendarList.list", "List", "k", {}, ["items[].id"]),
+    tool("cal.calendars.get", "Get", "k", { calendarId: "string" }),
+  ];
+
+  test("a producer whose response is the noun outranks one that only mentions it", () => {
+    const found = findCandidates(calendar).find((c) => c.target === "cal.calendars.get")!;
+    expect(found.candidates[0]?.producer).toBe("cal.calendars.insert");
+  });
+
+  test("so the producer that creates the calendar is kept, and the one that needs an existing id is not", () => {
+    const sources = schemaEdges(findCandidates(calendar)).map((e) => e.sourceTool);
+    expect(sources.sort()).toEqual(["cal.calendarList.list", "cal.calendars.insert"]);
+  });
+
+  test("the resource tiebreak never overrides a closer match on the tool's own name", () => {
+    // `Status` is exactly the noun, but the deployment-status lister is about the same thing as the consumer.
+    const github = [
+      returning(["Status"], "repos/create-commit-status", "Create a commit status", "g", { sha: "string" }, ["id", "state"]),
+      returning(["DeploymentStatus"], "repos/list-deployment-statuses", "List deployment statuses", "g", {}, ["items[].id"]),
+      tool("repos/get-deployment-status", "Get a deployment status", "g", { status_id: "integer" }),
+    ];
+    const found = findCandidates(github).find((c) => c.target === "repos/get-deployment-status")!;
+    expect(found.candidates[0]?.producer).toBe("repos/list-deployment-statuses");
   });
 });

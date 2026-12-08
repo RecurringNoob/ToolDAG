@@ -1,16 +1,16 @@
 [
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.delete",
-    "parameter": "calendarId",
-    "reason": "calendar.acl.delete requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.acl.delete",
     "parameter": "calendarId",
     "reason": "calendar.acl.delete requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.delete",
+    "parameter": "calendarId",
+    "reason": "calendar.acl.delete requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -28,17 +28,17 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.get",
-    "parameter": "calendarId",
-    "reason": "calendar.acl.get requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.acl.get",
     "parameter": "calendarId",
     "reason": "calendar.acl.get requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.get",
+    "parameter": "calendarId",
+    "reason": "calendar.acl.get requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -56,13 +56,6 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.insert",
-    "parameter": "calendarId",
-    "reason": "calendar.acl.insert requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.acl.insert",
     "parameter": "calendarId",
@@ -70,10 +63,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.list",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.insert",
     "parameter": "calendarId",
-    "reason": "calendar.acl.list requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.acl.insert requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -84,10 +77,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.patch",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.list",
     "parameter": "calendarId",
-    "reason": "calendar.acl.patch requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.acl.list requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -95,6 +88,13 @@
     "targetTool": "calendar.acl.patch",
     "parameter": "calendarId",
     "reason": "calendar.acl.patch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.patch",
+    "parameter": "calendarId",
+    "reason": "calendar.acl.patch requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -112,17 +112,17 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.update",
-    "parameter": "calendarId",
-    "reason": "calendar.acl.update requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.acl.update",
     "parameter": "calendarId",
     "reason": "calendar.acl.update requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.update",
+    "parameter": "calendarId",
+    "reason": "calendar.acl.update requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -140,13 +140,6 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.acl.watch",
-    "parameter": "calendarId",
-    "reason": "calendar.acl.watch requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.acl.watch",
     "parameter": "calendarId",
@@ -154,10 +147,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendarList.delete",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.acl.watch",
     "parameter": "calendarId",
-    "reason": "calendar.calendarList.delete requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.acl.watch requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -168,10 +161,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendarList.get",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendarList.delete",
     "parameter": "calendarId",
-    "reason": "calendar.calendarList.get requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendarList.delete requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -182,10 +175,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendarList.patch",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendarList.get",
     "parameter": "calendarId",
-    "reason": "calendar.calendarList.patch requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendarList.get requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -196,10 +189,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendarList.update",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendarList.patch",
     "parameter": "calendarId",
-    "reason": "calendar.calendarList.update requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendarList.patch requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -210,10 +203,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendars.clear",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendarList.update",
     "parameter": "calendarId",
-    "reason": "calendar.calendars.clear requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendarList.update requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -224,10 +217,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendars.delete",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendars.clear",
     "parameter": "calendarId",
-    "reason": "calendar.calendars.delete requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendars.clear requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -238,10 +231,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendars.get",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendars.delete",
     "parameter": "calendarId",
-    "reason": "calendar.calendars.get requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendars.delete requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -252,10 +245,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendars.patch",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendars.get",
     "parameter": "calendarId",
-    "reason": "calendar.calendars.patch requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendars.get requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -266,10 +259,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.calendars.update",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendars.patch",
     "parameter": "calendarId",
-    "reason": "calendar.calendars.update requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendars.patch requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -280,10 +273,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.delete",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.calendars.update",
     "parameter": "calendarId",
-    "reason": "calendar.events.delete requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.calendars.update requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -291,6 +284,13 @@
     "targetTool": "calendar.events.delete",
     "parameter": "calendarId",
     "reason": "calendar.events.delete requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.delete",
+    "parameter": "calendarId",
+    "reason": "calendar.events.delete requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -308,17 +308,17 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.get",
-    "parameter": "calendarId",
-    "reason": "calendar.events.get requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.events.get",
     "parameter": "calendarId",
     "reason": "calendar.events.get requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.get",
+    "parameter": "calendarId",
+    "reason": "calendar.events.get requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -336,13 +336,6 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.import",
-    "parameter": "calendarId",
-    "reason": "calendar.events.import requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.events.import",
     "parameter": "calendarId",
@@ -350,10 +343,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.insert",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.import",
     "parameter": "calendarId",
-    "reason": "calendar.events.insert requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.events.import requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -364,10 +357,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.instances",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.insert",
     "parameter": "calendarId",
-    "reason": "calendar.events.instances requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.events.insert requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -375,6 +368,13 @@
     "targetTool": "calendar.events.instances",
     "parameter": "calendarId",
     "reason": "calendar.events.instances requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.instances",
+    "parameter": "calendarId",
+    "reason": "calendar.events.instances requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -392,13 +392,6 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.list",
-    "parameter": "calendarId",
-    "reason": "calendar.events.list requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.events.list",
     "parameter": "calendarId",
@@ -406,10 +399,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.move",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.list",
     "parameter": "calendarId",
-    "reason": "calendar.events.move requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.events.list requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -417,6 +410,13 @@
     "targetTool": "calendar.events.move",
     "parameter": "calendarId",
     "reason": "calendar.events.move requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.move",
+    "parameter": "calendarId",
+    "reason": "calendar.events.move requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -434,17 +434,17 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.patch",
-    "parameter": "calendarId",
-    "reason": "calendar.events.patch requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.events.patch",
     "parameter": "calendarId",
     "reason": "calendar.events.patch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.patch",
+    "parameter": "calendarId",
+    "reason": "calendar.events.patch requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -462,13 +462,6 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.quickAdd",
-    "parameter": "calendarId",
-    "reason": "calendar.events.quickAdd requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.events.quickAdd",
     "parameter": "calendarId",
@@ -476,10 +469,10 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.update",
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.quickAdd",
     "parameter": "calendarId",
-    "reason": "calendar.events.update requires `calendarId`; calendar.calendarList.insert returns `id`",
+    "reason": "calendar.events.quickAdd requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -487,6 +480,13 @@
     "targetTool": "calendar.events.update",
     "parameter": "calendarId",
     "reason": "calendar.events.update requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.update",
+    "parameter": "calendarId",
+    "reason": "calendar.events.update requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   },
   {
@@ -504,17 +504,17 @@
     "evidence": "schema"
   },
   {
-    "sourceTool": "calendar.calendarList.insert",
-    "targetTool": "calendar.events.watch",
-    "parameter": "calendarId",
-    "reason": "calendar.events.watch requires `calendarId`; calendar.calendarList.insert returns `id`",
-    "evidence": "schema"
-  },
-  {
     "sourceTool": "calendar.calendarList.list",
     "targetTool": "calendar.events.watch",
     "parameter": "calendarId",
     "reason": "calendar.events.watch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+    "evidence": "schema"
+  },
+  {
+    "sourceTool": "calendar.calendars.insert",
+    "targetTool": "calendar.events.watch",
+    "parameter": "calendarId",
+    "reason": "calendar.events.watch requires `calendarId`; calendar.calendars.insert returns `id`",
     "evidence": "schema"
   }
 ]

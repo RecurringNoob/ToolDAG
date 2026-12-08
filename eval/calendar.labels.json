@@ -1,0 +1,643 @@
+{
+  "instructions": [
+    "For every predicted edge set `correct` to true or false. True means: calling `source` returns a real value you could pass as `parameter` to `target`. Alternatives count, so a tool that creates the thing is as correct as one that lists it.",
+    "For every slot set `missing` to a list of tool slugs that could also supply the value but were not predicted, or to [] if nothing was missed. A slot left at null is not scored.",
+    "Judge from the API's own documentation, not from what the tool names suggest. Do not edit anything else."
+  ],
+  "sample": {
+    "slotsInSpec": 37,
+    "slotsInSheet": 37,
+    "seed": 1
+  },
+  "slots": [
+    {
+      "target": "calendar.acl.delete",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.delete requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.delete requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.delete",
+      "parameter": "ruleId",
+      "predicted": [
+        {
+          "source": "calendar.acl.insert",
+          "reason": "calendar.acl.delete requires `ruleId`; calendar.acl.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.acl.list",
+          "reason": "calendar.acl.delete requires `ruleId`; calendar.acl.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.get",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.get requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.get requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.get",
+      "parameter": "ruleId",
+      "predicted": [
+        {
+          "source": "calendar.acl.insert",
+          "reason": "calendar.acl.get requires `ruleId`; calendar.acl.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.acl.list",
+          "reason": "calendar.acl.get requires `ruleId`; calendar.acl.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.insert",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.insert requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.insert requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.list",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.list requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.list requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.patch",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.patch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.patch requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.patch",
+      "parameter": "ruleId",
+      "predicted": [
+        {
+          "source": "calendar.acl.insert",
+          "reason": "calendar.acl.patch requires `ruleId`; calendar.acl.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.acl.list",
+          "reason": "calendar.acl.patch requires `ruleId`; calendar.acl.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.update",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.update requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.update requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.update",
+      "parameter": "ruleId",
+      "predicted": [
+        {
+          "source": "calendar.acl.insert",
+          "reason": "calendar.acl.update requires `ruleId`; calendar.acl.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.acl.list",
+          "reason": "calendar.acl.update requires `ruleId`; calendar.acl.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.acl.watch",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.acl.watch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.acl.watch requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendarList.delete",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendarList.delete requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendarList.delete requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendarList.get",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendarList.get requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendarList.get requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendarList.patch",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendarList.patch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendarList.patch requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendarList.update",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendarList.update requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendarList.update requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendars.clear",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendars.clear requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendars.clear requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendars.delete",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendars.delete requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendars.delete requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendars.get",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendars.get requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendars.get requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendars.patch",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendars.patch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendars.patch requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.calendars.update",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.calendars.update requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.calendars.update requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.delete",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.delete requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.delete requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.delete",
+      "parameter": "eventId",
+      "predicted": [
+        {
+          "source": "calendar.events.insert",
+          "reason": "calendar.events.delete requires `eventId`; calendar.events.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.events.list",
+          "reason": "calendar.events.delete requires `eventId`; calendar.events.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.get",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.get requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.get requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.get",
+      "parameter": "eventId",
+      "predicted": [
+        {
+          "source": "calendar.events.insert",
+          "reason": "calendar.events.get requires `eventId`; calendar.events.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.events.list",
+          "reason": "calendar.events.get requires `eventId`; calendar.events.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.import",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.import requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.import requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.insert",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.insert requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.insert requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.instances",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.instances requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.instances requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.instances",
+      "parameter": "eventId",
+      "predicted": [
+        {
+          "source": "calendar.events.insert",
+          "reason": "calendar.events.instances requires `eventId`; calendar.events.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.events.list",
+          "reason": "calendar.events.instances requires `eventId`; calendar.events.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.list",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.list requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.list requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.move",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.move requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.move requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.move",
+      "parameter": "eventId",
+      "predicted": [
+        {
+          "source": "calendar.events.insert",
+          "reason": "calendar.events.move requires `eventId`; calendar.events.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.events.list",
+          "reason": "calendar.events.move requires `eventId`; calendar.events.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.patch",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.patch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.patch requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.patch",
+      "parameter": "eventId",
+      "predicted": [
+        {
+          "source": "calendar.events.insert",
+          "reason": "calendar.events.patch requires `eventId`; calendar.events.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.events.list",
+          "reason": "calendar.events.patch requires `eventId`; calendar.events.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.quickAdd",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.quickAdd requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.quickAdd requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.update",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.update requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.update requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.update",
+      "parameter": "eventId",
+      "predicted": [
+        {
+          "source": "calendar.events.insert",
+          "reason": "calendar.events.update requires `eventId`; calendar.events.insert returns `id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.events.list",
+          "reason": "calendar.events.update requires `eventId`; calendar.events.list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "calendar.events.watch",
+      "parameter": "calendarId",
+      "predicted": [
+        {
+          "source": "calendar.calendarList.list",
+          "reason": "calendar.events.watch requires `calendarId`; calendar.calendarList.list returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "calendar.calendars.insert",
+          "reason": "calendar.events.watch requires `calendarId`; calendar.calendars.insert returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    }
+  ]
+}

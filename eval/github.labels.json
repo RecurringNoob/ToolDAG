@@ -1,0 +1,815 @@
+{
+  "instructions": [
+    "For every predicted edge set `correct` to true or false. True means: calling `source` returns a real value you could pass as `parameter` to `target`. Alternatives count, so a tool that creates the thing is as correct as one that lists it.",
+    "For every slot set `missing` to a list of tool slugs that could also supply the value but were not predicted, or to [] if nothing was missed. A slot left at null is not scored.",
+    "Judge from the API's own documentation, not from what the tool names suggest. Do not edit anything else."
+  ],
+  "sample": {
+    "slotsInSpec": 617,
+    "slotsInSheet": 50,
+    "seed": 1
+  },
+  "slots": [
+    {
+      "target": "actions/add-custom-labels-to-self-hosted-runner-for-repo",
+      "parameter": "runner_id",
+      "predicted": [
+        {
+          "source": "actions/list-repo-access-to-self-hosted-runner-group-in-org",
+          "reason": "actions/add-custom-labels-to-self-hosted-runner-for-repo requires `runner_id`; actions/list-repo-access-to-self-hosted-runner-group-in-org returns `repositories[].id`",
+          "correct": null
+        },
+        {
+          "source": "actions/list-self-hosted-runners-for-repo",
+          "reason": "actions/add-custom-labels-to-self-hosted-runner-for-repo requires `runner_id`; actions/list-self-hosted-runners-for-repo returns `runners[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "actions/delete-repo-actions-policy",
+      "parameter": "policy_id",
+      "predicted": [
+        {
+          "source": "actions/create-repo-actions-policy",
+          "reason": "actions/delete-repo-actions-policy requires `policy_id`; actions/create-repo-actions-policy returns `id`",
+          "correct": null
+        },
+        {
+          "source": "actions/get-repo-actions-policies",
+          "reason": "actions/delete-repo-actions-policy requires `policy_id`; actions/get-repo-actions-policies returns `policies[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "actions/get-hosted-runner-for-org",
+      "parameter": "hosted_runner_id",
+      "predicted": [
+        {
+          "source": "actions/create-hosted-runner-for-org",
+          "reason": "actions/get-hosted-runner-for-org requires `hosted_runner_id`; actions/create-hosted-runner-for-org returns `id`",
+          "correct": null
+        },
+        {
+          "source": "actions/list-hosted-runners-for-org",
+          "reason": "actions/get-hosted-runner-for-org requires `hosted_runner_id`; actions/list-hosted-runners-for-org returns `runners[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "actions/list-custom-image-versions-for-org",
+      "parameter": "image_definition_id",
+      "predicted": [],
+      "missing": null
+    },
+    {
+      "target": "agent-automations/attach-automation-tag",
+      "parameter": "tag_id",
+      "predicted": [
+        {
+          "source": "agent-automations/create-repo-automation-tag",
+          "reason": "agent-automations/attach-automation-tag requires `tag_id`; agent-automations/create-repo-automation-tag returns `id`",
+          "correct": null
+        },
+        {
+          "source": "agent-automations/list-repo-automation-tags",
+          "reason": "agent-automations/attach-automation-tag requires `tag_id`; agent-automations/list-repo-automation-tags returns `tags[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "agent-automations/create-repo-automation-task",
+      "parameter": "automation_id",
+      "predicted": [
+        {
+          "source": "agent-automations/create-repo-automation",
+          "reason": "agent-automations/create-repo-automation-task requires `automation_id`; agent-automations/create-repo-automation returns `id`",
+          "correct": null
+        },
+        {
+          "source": "agent-automations/list-repo-automations",
+          "reason": "agent-automations/create-repo-automation-task requires `automation_id`; agent-automations/list-repo-automations returns `automations[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "apps/add-repo-to-installation-for-authenticated-user",
+      "parameter": "installation_id",
+      "predicted": [
+        {
+          "source": "apps/get-user-installation",
+          "reason": "apps/add-repo-to-installation-for-authenticated-user requires `installation_id`; apps/get-user-installation returns `id`",
+          "correct": null
+        },
+        {
+          "source": "apps/list-installations-for-authenticated-user",
+          "reason": "apps/add-repo-to-installation-for-authenticated-user requires `installation_id`; apps/list-installations-for-authenticated-user returns `installations[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "apps/remove-repo-from-installation-for-authenticated-user",
+      "parameter": "installation_id",
+      "predicted": [
+        {
+          "source": "apps/get-user-installation",
+          "reason": "apps/remove-repo-from-installation-for-authenticated-user requires `installation_id`; apps/get-user-installation returns `id`",
+          "correct": null
+        },
+        {
+          "source": "apps/list-installations-for-authenticated-user",
+          "reason": "apps/remove-repo-from-installation-for-authenticated-user requires `installation_id`; apps/list-installations-for-authenticated-user returns `installations[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "apps/suspend-installation",
+      "parameter": "installation_id",
+      "predicted": [
+        {
+          "source": "apps/get-org-installation",
+          "reason": "apps/suspend-installation requires `installation_id`; apps/get-org-installation returns `id`",
+          "correct": null
+        },
+        {
+          "source": "apps/list-installations",
+          "reason": "apps/suspend-installation requires `installation_id`; apps/list-installations returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "checks/create",
+      "parameter": "head_sha",
+      "predicted": [],
+      "missing": null
+    },
+    {
+      "target": "code-scanning/list-alert-instances",
+      "parameter": "alert_number",
+      "predicted": [
+        {
+          "source": "code-scanning/list-alerts-for-org",
+          "reason": "code-scanning/list-alert-instances requires `alert_number`; code-scanning/list-alerts-for-org returns `items[].number`",
+          "correct": null
+        },
+        {
+          "source": "code-scanning/list-alerts-for-repo",
+          "reason": "code-scanning/list-alert-instances requires `alert_number`; code-scanning/list-alerts-for-repo returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "code-security/get-configuration",
+      "parameter": "configuration_id",
+      "predicted": [
+        {
+          "source": "code-security/create-configuration",
+          "reason": "code-security/get-configuration requires `configuration_id`; code-security/create-configuration returns `id`",
+          "correct": null
+        },
+        {
+          "source": "code-security/get-configurations-for-org",
+          "reason": "code-security/get-configuration requires `configuration_id`; code-security/get-configurations-for-org returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "codespaces/get-export-details-for-authenticated-user",
+      "parameter": "export_id",
+      "predicted": [
+        {
+          "source": "codespaces/export-for-authenticated-user",
+          "reason": "codespaces/get-export-details-for-authenticated-user requires `export_id`; codespaces/export-for-authenticated-user returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "copilot-spaces/create-resource-for-org",
+      "parameter": "space_number",
+      "predicted": [
+        {
+          "source": "copilot-spaces/create-for-org",
+          "reason": "copilot-spaces/create-resource-for-org requires `space_number`; copilot-spaces/create-for-org returns `number`",
+          "correct": null
+        },
+        {
+          "source": "copilot-spaces/list-for-org",
+          "reason": "copilot-spaces/create-resource-for-org requires `space_number`; copilot-spaces/list-for-org returns `spaces[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "copilot-spaces/delete-for-org",
+      "parameter": "space_number",
+      "predicted": [
+        {
+          "source": "copilot-spaces/create-for-org",
+          "reason": "copilot-spaces/delete-for-org requires `space_number`; copilot-spaces/create-for-org returns `number`",
+          "correct": null
+        },
+        {
+          "source": "copilot-spaces/list-for-org",
+          "reason": "copilot-spaces/delete-for-org requires `space_number`; copilot-spaces/list-for-org returns `spaces[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "copilot-spaces/get-resource-for-org",
+      "parameter": "space_number",
+      "predicted": [
+        {
+          "source": "copilot-spaces/create-for-org",
+          "reason": "copilot-spaces/get-resource-for-org requires `space_number`; copilot-spaces/create-for-org returns `number`",
+          "correct": null
+        },
+        {
+          "source": "copilot-spaces/list-for-org",
+          "reason": "copilot-spaces/get-resource-for-org requires `space_number`; copilot-spaces/list-for-org returns `spaces[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "copilot-spaces/get-resource-for-user",
+      "parameter": "space_resource_id",
+      "predicted": [
+        {
+          "source": "copilot-spaces/create-resource-for-user",
+          "reason": "copilot-spaces/get-resource-for-user requires `space_resource_id`; copilot-spaces/create-resource-for-user returns `id`",
+          "correct": null
+        },
+        {
+          "source": "copilot-spaces/list-resources-for-user",
+          "reason": "copilot-spaces/get-resource-for-user requires `space_resource_id`; copilot-spaces/list-resources-for-user returns `resources[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "copilot-spaces/update-for-org",
+      "parameter": "space_number",
+      "predicted": [
+        {
+          "source": "copilot-spaces/create-for-org",
+          "reason": "copilot-spaces/update-for-org requires `space_number`; copilot-spaces/create-for-org returns `number`",
+          "correct": null
+        },
+        {
+          "source": "copilot-spaces/list-for-org",
+          "reason": "copilot-spaces/update-for-org requires `space_number`; copilot-spaces/list-for-org returns `spaces[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "dependabot/update-alert",
+      "parameter": "alert_number",
+      "predicted": [
+        {
+          "source": "dependabot/list-alerts-for-enterprise",
+          "reason": "dependabot/update-alert requires `alert_number`; dependabot/list-alerts-for-enterprise returns `items[].number`",
+          "correct": null
+        },
+        {
+          "source": "dependabot/list-alerts-for-repo",
+          "reason": "dependabot/update-alert requires `alert_number`; dependabot/list-alerts-for-repo returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "gists/list-comments",
+      "parameter": "gist_id",
+      "predicted": [
+        {
+          "source": "gists/create",
+          "reason": "gists/list-comments requires `gist_id`; gists/create returns `id`",
+          "correct": null
+        },
+        {
+          "source": "gists/list",
+          "reason": "gists/list-comments requires `gist_id`; gists/list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "gists/update-comment",
+      "parameter": "gist_id",
+      "predicted": [
+        {
+          "source": "gists/create",
+          "reason": "gists/update-comment requires `gist_id`; gists/create returns `id`",
+          "correct": null
+        },
+        {
+          "source": "gists/list",
+          "reason": "gists/update-comment requires `gist_id`; gists/list returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "git/update-ref",
+      "parameter": "sha",
+      "predicted": [
+        {
+          "source": "actions/get-workflow-run",
+          "reason": "git/update-ref requires `sha`; actions/get-workflow-run returns `referenced_workflows[].sha`",
+          "correct": null
+        },
+        {
+          "source": "actions/get-workflow-run-attempt",
+          "reason": "git/update-ref requires `sha`; actions/get-workflow-run-attempt returns `referenced_workflows[].sha`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "hosted-compute/delete-network-configuration-from-org",
+      "parameter": "network_configuration_id",
+      "predicted": [
+        {
+          "source": "hosted-compute/create-network-configuration-for-org",
+          "reason": "hosted-compute/delete-network-configuration-from-org requires `network_configuration_id`; hosted-compute/create-network-configuration-for-org returns `id`",
+          "correct": null
+        },
+        {
+          "source": "hosted-compute/list-network-configurations-for-org",
+          "reason": "hosted-compute/delete-network-configuration-from-org requires `network_configuration_id`; hosted-compute/list-network-configurations-for-org returns `network_configurations[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "issues/get-issue-artifact",
+      "parameter": "artifact_number",
+      "predicted": [
+        {
+          "source": "issues/create-issue-artifact",
+          "reason": "issues/get-issue-artifact requires `artifact_number`; issues/create-issue-artifact returns `number`",
+          "correct": null
+        },
+        {
+          "source": "issues/list-issue-artifacts",
+          "reason": "issues/get-issue-artifact requires `artifact_number`; issues/list-issue-artifacts returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "issues/list-dependencies-blocking",
+      "parameter": "issue_number",
+      "predicted": [
+        {
+          "source": "issues/create",
+          "reason": "issues/list-dependencies-blocking requires `issue_number`; issues/create returns `number`",
+          "correct": null
+        },
+        {
+          "source": "issues/list",
+          "reason": "issues/list-dependencies-blocking requires `issue_number`; issues/list returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "issues/list-events-for-timeline",
+      "parameter": "issue_number",
+      "predicted": [
+        {
+          "source": "issues/create",
+          "reason": "issues/list-events-for-timeline requires `issue_number`; issues/create returns `number`",
+          "correct": null
+        },
+        {
+          "source": "issues/list",
+          "reason": "issues/list-events-for-timeline requires `issue_number`; issues/list returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "issues/update",
+      "parameter": "issue_number",
+      "predicted": [
+        {
+          "source": "issues/create",
+          "reason": "issues/update requires `issue_number`; issues/create returns `number`",
+          "correct": null
+        },
+        {
+          "source": "issues/list",
+          "reason": "issues/update requires `issue_number`; issues/list returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "issues/update-issue-artifact",
+      "parameter": "issue_number",
+      "predicted": [
+        {
+          "source": "issues/create",
+          "reason": "issues/update-issue-artifact requires `issue_number`; issues/create returns `number`",
+          "correct": null
+        },
+        {
+          "source": "issues/list",
+          "reason": "issues/update-issue-artifact requires `issue_number`; issues/list returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "orgs/delete-attestations-by-id",
+      "parameter": "attestation_id",
+      "predicted": [
+        {
+          "source": "orgs/list-attestation-repositories",
+          "reason": "orgs/delete-attestations-by-id requires `attestation_id`; orgs/list-attestation-repositories returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "repos/create-attestation",
+          "reason": "orgs/delete-attestations-by-id requires `attestation_id`; repos/create-attestation returns `id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "orgs/disable-selected-repository-immutable-releases-organization",
+      "parameter": "repository_id",
+      "predicted": [
+        {
+          "source": "activity/list-repo-events",
+          "reason": "orgs/disable-selected-repository-immutable-releases-organization requires `repository_id`; activity/list-repo-events returns `items[].payload.repository_id`",
+          "correct": null
+        },
+        {
+          "source": "repos/get-repo-rule-suite",
+          "reason": "orgs/disable-selected-repository-immutable-releases-organization requires `repository_id`; repos/get-repo-rule-suite returns `repository_id`",
+          "correct": null
+        },
+        {
+          "source": "repos/get-repo-rule-suites",
+          "reason": "orgs/disable-selected-repository-immutable-releases-organization requires `repository_id`; repos/get-repo-rule-suites returns `items[].repository_id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "orgs/redeliver-webhook-delivery",
+      "parameter": "delivery_id",
+      "predicted": [
+        {
+          "source": "apps/list-webhook-deliveries",
+          "reason": "orgs/redeliver-webhook-delivery requires `delivery_id`; apps/list-webhook-deliveries returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "orgs/list-webhook-deliveries",
+          "reason": "orgs/redeliver-webhook-delivery requires `delivery_id`; orgs/list-webhook-deliveries returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "packages/delete-package-version-for-authenticated-user",
+      "parameter": "package_version_id",
+      "predicted": [
+        {
+          "source": "packages/get-all-package-versions-for-package-owned-by-authenticated-user",
+          "reason": "packages/delete-package-version-for-authenticated-user requires `package_version_id`; packages/get-all-package-versions-for-package-owned-by-authenticated-user returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "packages/get-all-package-versions-for-package-owned-by-user",
+          "reason": "packages/delete-package-version-for-authenticated-user requires `package_version_id`; packages/get-all-package-versions-for-package-owned-by-user returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "projects/add-field-for-org",
+      "parameter": "project_number",
+      "predicted": [
+        {
+          "source": "projects/list-for-org",
+          "reason": "projects/add-field-for-org requires `project_number`; projects/list-for-org returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "projects/add-item-for-user",
+      "parameter": "project_number",
+      "predicted": [
+        {
+          "source": "projects/list-for-user",
+          "reason": "projects/add-item-for-user requires `project_number`; projects/list-for-user returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "projects/delete-item-for-user",
+      "parameter": "item_id",
+      "predicted": [
+        {
+          "source": "projects/add-item-for-user",
+          "reason": "projects/delete-item-for-user requires `item_id`; projects/add-item-for-user returns `id`",
+          "correct": null
+        },
+        {
+          "source": "projects/list-items-for-user",
+          "reason": "projects/delete-item-for-user requires `item_id`; projects/list-items-for-user returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "pulls/remove-requested-reviewers",
+      "parameter": "pull_number",
+      "predicted": [
+        {
+          "source": "pulls/create",
+          "reason": "pulls/remove-requested-reviewers requires `pull_number`; pulls/create returns `number`",
+          "correct": null
+        },
+        {
+          "source": "pulls/list",
+          "reason": "pulls/remove-requested-reviewers requires `pull_number`; pulls/list returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "pulls/update-branch",
+      "parameter": "pull_number",
+      "predicted": [
+        {
+          "source": "pulls/create",
+          "reason": "pulls/update-branch requires `pull_number`; pulls/create returns `number`",
+          "correct": null
+        },
+        {
+          "source": "pulls/list",
+          "reason": "pulls/update-branch requires `pull_number`; pulls/list returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/create-commit-comment",
+      "parameter": "commit_sha",
+      "predicted": [
+        {
+          "source": "repos/get-commit",
+          "reason": "repos/create-commit-comment requires `commit_sha`; repos/get-commit returns `sha`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-commits",
+          "reason": "repos/create-commit-comment requires `commit_sha`; repos/list-commits returns `items[].sha`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/delete-autolink",
+      "parameter": "autolink_id",
+      "predicted": [
+        {
+          "source": "repos/create-autolink",
+          "reason": "repos/delete-autolink requires `autolink_id`; repos/create-autolink returns `id`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-autolinks",
+          "reason": "repos/delete-autolink requires `autolink_id`; repos/list-autolinks returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/delete-deployment",
+      "parameter": "deployment_id",
+      "predicted": [
+        {
+          "source": "repos/create-deployment",
+          "reason": "repos/delete-deployment requires `deployment_id`; repos/create-deployment returns `id`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-deployments",
+          "reason": "repos/delete-deployment requires `deployment_id`; repos/list-deployments returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/delete-file",
+      "parameter": "sha",
+      "predicted": [
+        {
+          "source": "pulls/list-files",
+          "reason": "repos/delete-file requires `sha`; pulls/list-files returns `items[].sha`",
+          "correct": null
+        },
+        {
+          "source": "repos/get-readme",
+          "reason": "repos/delete-file requires `sha`; repos/get-readme returns `sha`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/delete-webhook",
+      "parameter": "hook_id",
+      "predicted": [
+        {
+          "source": "repos/create-webhook",
+          "reason": "repos/delete-webhook requires `hook_id`; repos/create-webhook returns `id`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-webhooks",
+          "reason": "repos/delete-webhook requires `hook_id`; repos/list-webhooks returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/get-org-rule-suite",
+      "parameter": "rule_suite_id",
+      "predicted": [
+        {
+          "source": "repos/get-org-rule-suites",
+          "reason": "repos/get-org-rule-suite requires `rule_suite_id`; repos/get-org-rule-suites returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "repos/get-repo-rule-suites",
+          "reason": "repos/get-org-rule-suite requires `rule_suite_id`; repos/get-repo-rule-suites returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/redeliver-webhook-delivery",
+      "parameter": "delivery_id",
+      "predicted": [
+        {
+          "source": "apps/list-webhook-deliveries",
+          "reason": "repos/redeliver-webhook-delivery requires `delivery_id`; apps/list-webhook-deliveries returns `items[].id`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-webhook-deliveries",
+          "reason": "repos/redeliver-webhook-delivery requires `delivery_id`; repos/list-webhook-deliveries returns `items[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "repos/update-deployment-branch-policy",
+      "parameter": "branch_policy_id",
+      "predicted": [
+        {
+          "source": "repos/create-deployment-branch-policy",
+          "reason": "repos/update-deployment-branch-policy requires `branch_policy_id`; repos/create-deployment-branch-policy returns `id`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-deployment-branch-policies",
+          "reason": "repos/update-deployment-branch-policy requires `branch_policy_id`; repos/list-deployment-branch-policies returns `branch_policies[].id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "search/labels",
+      "parameter": "repository_id",
+      "predicted": [
+        {
+          "source": "activity/list-repo-events",
+          "reason": "search/labels requires `repository_id`; activity/list-repo-events returns `items[].payload.repository_id`",
+          "correct": null
+        },
+        {
+          "source": "repos/get-repo-rule-suite",
+          "reason": "search/labels requires `repository_id`; repos/get-repo-rule-suite returns `repository_id`",
+          "correct": null
+        },
+        {
+          "source": "repos/get-repo-rule-suites",
+          "reason": "search/labels requires `repository_id`; repos/get-repo-rule-suites returns `items[].repository_id`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "secret-scanning/get-alert",
+      "parameter": "alert_number",
+      "predicted": [
+        {
+          "source": "secret-scanning/list-alerts-for-org",
+          "reason": "secret-scanning/get-alert requires `alert_number`; secret-scanning/list-alerts-for-org returns `items[].number`",
+          "correct": null
+        },
+        {
+          "source": "secret-scanning/list-alerts-for-repo",
+          "reason": "secret-scanning/get-alert requires `alert_number`; secret-scanning/list-alerts-for-repo returns `items[].number`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "security-advisories/update-repository-advisory",
+      "parameter": "ghsa_id",
+      "predicted": [],
+      "missing": null
+    },
+    {
+      "target": "teams/list-repos-in-org",
+      "parameter": "team_slug",
+      "predicted": [
+        {
+          "source": "orgs/list-invitation-teams",
+          "reason": "teams/list-repos-in-org requires `team_slug`; orgs/list-invitation-teams returns `items[].slug`",
+          "correct": null
+        },
+        {
+          "source": "repos/list-teams",
+          "reason": "teams/list-repos-in-org requires `team_slug`; repos/list-teams returns `items[].slug`",
+          "correct": null
+        }
+      ],
+      "missing": null
+    },
+    {
+      "target": "users/create-gpg-key-for-authenticated-user",
+      "parameter": "armored_public_key",
+      "predicted": [],
+      "missing": null
+    }
+  ]
+}

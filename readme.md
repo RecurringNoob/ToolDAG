@@ -19,9 +19,9 @@ Agents that call real APIs fail in a predictable way: they try to run an action 
 
   1. calendar.calendarList.list
   2. calendar.acl.list
-       calendarId <- calendar.calendarList.list   [or: calendar.calendarList.insert]
+       calendarId <- calendar.calendarList.list   [or: calendar.calendars.insert]
   3. calendar.acl.delete
-       calendarId <- calendar.calendarList.list   [or: calendar.calendarList.insert]
+       calendarId <- calendar.calendarList.list   [or: calendar.calendars.insert]
        ruleId <- calendar.acl.list   [or: calendar.acl.insert]
   ```
 
@@ -77,7 +77,7 @@ flowchart LR
 
 1. **Read.** Every operation in an OpenAPI 3 spec (JSON or YAML, from a file or a URL) becomes a tool. Its slug is the `operationId`; its inputs are the path and query parameters plus the JSON request body's fields; its outputs are the fields of the first 2xx JSON response. `$ref` and `allOf` are resolved, `oneOf` and `anyOf` are merged, and deprecated operations are skipped. A bare-array response is exposed as `items[]`.
 2. **Strip.** Reduces each tool to its slug, name, required and optional inputs, and the leaf fields of its response, listing an item's own fields before nested ones.
-3. **Match.** A deterministic pass links each required, identifier-like input (`calendarId`, `issue_number`, `tree_sha`) to tools whose output could supply it. It compares field names, uses the tool's own name to decide what resource it operates on (so `pulls/list-review-comments` beats `gists/list-comments` as the source of a pull request's `comment_id`), and ranks producers you could actually call first. It skips destructive tools and tools that only echo a value back, and it prefers producers in the same scope. This pass works on its own with `--no-llm`.
+3. **Match.** A deterministic pass links each required, identifier-like input (`calendarId`, `issue_number`, `tree_sha`) to tools whose output could supply it. It compares field names, uses the tool's own name to decide what resource it operates on (so `pulls/list-review-comments` beats `gists/list-comments` as the source of a pull request's `comment_id`), and ranks producers you could actually call first. It skips destructive tools and tools that only echo a value back, and it prefers producers in the same scope. When producers tie on name, the one whose response is the resource itself wins (so `calendars.insert`, which returns a `Calendar`, is kept ahead of `calendarList.insert`), and plural and singular names are treated as the same word. This pass works on its own with `--no-llm`.
 4. **LLM select (optional).** Consumer tools go to Gemini in batches, each with its suggested producers and a catalogue of candidate producer slugs. The model confirms, rejects or adds edges. It is asked for schema-constrained JSON and retried once, after a short pause, on a bad reply or a rate-limit error.
 5. **Validate.** Every edge, whatever its source, must reference two distinct tools that exist and a parameter the target actually declares. Names are normalized; invented tools or parameters, self-edges and duplicates are dropped and logged to `dropped.json`.
 6. **Break cycles.** Where edges form a cycle, each cycle loses its weakest edge (model-only before schema-backed, update or upload producers before read ones, `get` before `list`), so the result is a true DAG.
@@ -106,6 +106,8 @@ Anything that isn't identifier-like (`owner`, `message`, `query`) is treated as 
 | `npm run render` | Rebuild `graph.html` from saved data, offline |
 | `npm run validate` | Re-check saved edges against saved tools, for example after editing `edges.json` by hand |
 | `npm run plan -- <TOOL>` | Print the prerequisite steps for a tool (slug or display name; `--json` for machine output) |
+| `npm run eval -- init` | Write a random sample of inputs to `out/labels.json` for you to label by hand (`--sample`, `--seed`, `--sheet`) |
+| `npm run eval -- score <sheet>` | Compute precision and recall from a labelled sheet |
 | `npm run typecheck` | Type-check the project |
 | `bun test` | Run the test suite (uses Bun's test runner) |
 
@@ -129,6 +131,12 @@ I spot-checked plans for several operations (Calendar ACL and event deletion, Gi
 
 These are spot checks, not a measurement. See the limitations below.
 
+## Measuring accuracy
+
+`eval/` holds two sheets drawn with `eval init` (seed 1): all 37 Calendar inputs and a random 50 of GitHub's 617. Each sheet lists the required identifier-like inputs and what the matcher predicted for them. To score the matcher, label every predicted edge `true` or `false`, list any producers it missed under `missing` (`[]` if none), then run `npm run eval -- score eval/github.labels.json`. The scorer reports precision and recall with 95% Wilson intervals, and leaves out any input you haven't fully reviewed.
+
+The matcher was tuned while looking at Calendar, so score GitHub for a fair number; Calendar's will read high. Edges for the same input aren't independent, so treat the intervals as optimistic.
+
 ## Project layout
 
 | Path | What it is |
@@ -139,6 +147,7 @@ These are spot checks, not a measurement. See the limitations below.
 | `src/infer.ts` | Prompt building, batching, JSON parsing and retries for the model step |
 | `src/llm.ts` | Model client interface and the Gemini adapter |
 | `src/validate.ts` | Check edges against the real tool list; merge evidence |
+| `src/evalset.ts` | Build labelling sheets and score them |
 | `src/graph.ts` | Cycle removal, plan resolver, graph statistics |
 | `src/render.ts` | Standalone HTML graph (vis-network) |
 | `src/pipeline.ts` | Wires the stages together |
